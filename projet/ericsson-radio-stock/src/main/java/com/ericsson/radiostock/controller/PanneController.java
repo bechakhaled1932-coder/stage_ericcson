@@ -45,7 +45,7 @@ public class PanneController {
         return ResponseEntity.status(201).body(saved);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN' ,'RESPONSABLE_STOCK')")
     @PutMapping("/{id}")
     public ResponseEntity<Panne> updatePanne(@PathVariable Integer id, @RequestBody Panne updated) {
         return panneRepository.findById(id)
