@@ -1,6 +1,8 @@
 package com.ericsson.radiostock.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "utilisateur")
@@ -23,6 +25,7 @@ public class Utilisateur {
     private String login;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
     private RoleUtilisateur role;
 
