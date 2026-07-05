@@ -3,6 +3,7 @@ package com.ericsson.radiostock.controller;
 import com.ericsson.radiostock.model.Utilisateur;
 import com.ericsson.radiostock.repository.UtilisateurRepository;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,9 +13,12 @@ import java.util.List;
 public class UtilisateurController {
 
     private final UtilisateurRepository utilisateurRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UtilisateurController(UtilisateurRepository utilisateurRepository) {
+    public UtilisateurController(UtilisateurRepository utilisateurRepository,
+                                 PasswordEncoder passwordEncoder) {
         this.utilisateurRepository = utilisateurRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @GetMapping
@@ -31,6 +35,8 @@ public class UtilisateurController {
 
     @PostMapping
     public ResponseEntity<Utilisateur> createUtilisateur(@RequestBody Utilisateur utilisateur) {
+        // On hache le mot de passe reçu en clair avant de sauvegarder
+        utilisateur.setMotDePasse(passwordEncoder.encode(utilisateur.getMotDePasse()));
         Utilisateur saved = utilisateurRepository.save(utilisateur);
         return ResponseEntity.status(201).body(saved);
     }
@@ -47,6 +53,12 @@ public class UtilisateurController {
                     existing.setDepot(updated.getDepot());
                     existing.setRegion(updated.getRegion());
                     existing.setActif(updated.getActif());
+
+                    // On ne remplace le mot de passe que si un nouveau est fourni
+                    if (updated.getMotDePasse() != null && !updated.getMotDePasse().isBlank()) {
+                        existing.setMotDePasse(passwordEncoder.encode(updated.getMotDePasse()));
+                    }
+
                     Utilisateur saved = utilisateurRepository.save(existing);
                     return ResponseEntity.ok(saved);
                 })
@@ -61,4 +73,4 @@ public class UtilisateurController {
         utilisateurRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }
-}       
+}
