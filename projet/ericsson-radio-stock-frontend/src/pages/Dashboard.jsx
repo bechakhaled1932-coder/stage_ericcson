@@ -11,7 +11,7 @@ function Dashboard() {
   };
 
   return (
-    <div style={{ padding: 20, fontFamily: 'sans-serif' }}>
+    <div style={{ padding: 20, fontFamily: 'sans-serif'  }}>
       <h1>Dashboard</h1>
       <p>Connecté en tant que : <strong>{role}</strong></p>
       <button onClick={handleLogout}>Se déconnecter</button>
