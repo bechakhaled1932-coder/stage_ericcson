@@ -1,10 +1,19 @@
 import { useEffect, useState } from 'react';
-import { getPannes } from '../services/panneService';
+import { getPannes, createPanne } from '../services/panneService';
+import { getCarteInstances } from '../services/stockService';
+import { getCurrentUser } from '../services/authService';
 
 function Pannes() {
   const [pannes, setPannes] = useState([]);
+  const [carteInstances, setCarteInstances] = useState([]);
+  const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  // Champs du formulaire
+  const [carteInstanceId, setCarteInstanceId] = useState('');
+  const [cause, setCause] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -12,22 +21,87 @@ function Pannes() {
 
   const fetchData = async () => {
     try {
-      const data = await getPannes();
-      setPannes(data);
+      const [pannesData, instancesData, userData] = await Promise.all([
+        getPannes(),
+        getCarteInstances(),
+        getCurrentUser(),
+      ]);
+      setPannes(pannesData);
+      setCarteInstances(instancesData);
+      setCurrentUser(userData);
     } catch (err) {
-      setError('Erreur lors du chargement des pannes');
+      setError('Erreur lors du chargement des données');
     } finally {
       setLoading(false);
     }
   };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      await createPanne({
+        carteInstance: { id: parseInt(carteInstanceId) },
+        cause: cause,
+        statut: 'DECLAREE',
+        declarePar: { id: currentUser.id },
+      });
+      setCarteInstanceId('');
+      setCause('');
+      await fetchData(); // rafraîchit la liste après création
+    } catch (err) {
+      setError('Erreur lors de la déclaration de la panne');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   if (loading) return <p>Chargement...</p>;
-  if (error) return <p style={{ color: 'red' }}>{error}</p>;
 
   return (
     <div>
       <h1>Gestion des Pannes</h1>
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 20 }}>
+
+      {/* Formulaire de déclaration */}
+      <div style={{ backgroundColor: 'white', padding: 20, borderRadius: 8, marginBottom: 30 }}>
+        <h3>Déclarer une panne</h3>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+          <div>
+            <label style={{ display: 'block', marginBottom: 4 }}>Carte concernée</label>
+            <select
+              value={carteInstanceId}
+              onChange={(e) => setCarteInstanceId(e.target.value)}
+              required
+              style={{ padding: 8, minWidth: 200 }}
+            >
+              <option value="">-- Sélectionner --</option>
+              {carteInstances.map((ci) => (
+                <option key={ci.id} value={ci.id}>
+                  {ci.sn} ({ci.carte?.pn})
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label style={{ display: 'block', marginBottom: 4 }}>Cause</label>
+            <input
+              type="text"
+              value={cause}
+              onChange={(e) => setCause(e.target.value)}
+              required
+              style={{ padding: 8, minWidth: 250 }}
+              placeholder="Ex: Surchauffe détectée"
+            />
+          </div>
+          <button type="submit" disabled={submitting} style={{ padding: '8px 20px' }}>
+            {submitting ? 'Envoi...' : 'Déclarer'}
+          </button>
+        </form>
+        {error && <p style={{ color: 'red', marginTop: 10 }}>{error}</p>}
+      </div>
+
+      {/* Liste des pannes existantes */}
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr style={{ backgroundColor: '#e2e8f0', textAlign: 'left' }}>
             <th style={thStyle}>SN Carte</th>
