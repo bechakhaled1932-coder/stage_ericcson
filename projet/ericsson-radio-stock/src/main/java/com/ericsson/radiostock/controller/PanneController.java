@@ -34,7 +34,7 @@ public class PanneController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN' ,'RESPONSABLE_STOCK')")
     @PostMapping
     public ResponseEntity<Panne> createPanne(@RequestBody Panne panne) {
         if (panne.getCarteInstance() != null && panne.getCarteInstance().getId() != null) {
