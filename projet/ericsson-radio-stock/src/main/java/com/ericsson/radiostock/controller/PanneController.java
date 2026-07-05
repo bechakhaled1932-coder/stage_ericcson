@@ -4,6 +4,7 @@ import com.ericsson.radiostock.model.Panne;
 import com.ericsson.radiostock.repository.PanneRepository;
 import com.ericsson.radiostock.repository.CarteInstanceRepository;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -33,6 +34,7 @@ public class PanneController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN')")
     @PostMapping
     public ResponseEntity<Panne> createPanne(@RequestBody Panne panne) {
         if (panne.getCarteInstance() != null && panne.getCarteInstance().getId() != null) {
@@ -43,6 +45,7 @@ public class PanneController {
         return ResponseEntity.status(201).body(saved);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN')")
     @PutMapping("/{id}")
     public ResponseEntity<Panne> updatePanne(@PathVariable Integer id, @RequestBody Panne updated) {
         return panneRepository.findById(id)
@@ -60,6 +63,7 @@ public class PanneController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePanne(@PathVariable Integer id) {
         if (!panneRepository.existsById(id)) {

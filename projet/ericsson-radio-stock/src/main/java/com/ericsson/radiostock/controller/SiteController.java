@@ -3,6 +3,7 @@ package com.ericsson.radiostock.controller;
 import com.ericsson.radiostock.model.Site;
 import com.ericsson.radiostock.repository.SiteRepository;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,12 +30,14 @@ public class SiteController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<Site> createSite(@RequestBody Site site) {
         Site saved = siteRepository.save(site);
         return ResponseEntity.status(201).body(saved);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<Site> updateSite(@PathVariable Integer id, @RequestBody Site updatedSite) {
         return siteRepository.findById(id)
@@ -50,6 +53,7 @@ public class SiteController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteSite(@PathVariable Integer id) {
         if (!siteRepository.existsById(id)) {

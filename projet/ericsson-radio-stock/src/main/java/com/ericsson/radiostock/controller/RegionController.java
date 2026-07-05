@@ -3,6 +3,7 @@ package com.ericsson.radiostock.controller;
 import com.ericsson.radiostock.model.Region;
 import com.ericsson.radiostock.repository.RegionRepository;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,12 +30,14 @@ public class RegionController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<Region> createRegion(@RequestBody Region region) {
         Region saved = regionRepository.save(region);
         return ResponseEntity.status(201).body(saved);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<Region> updateRegion(@PathVariable Integer id, @RequestBody Region updatedRegion) {
         return regionRepository.findById(id)
@@ -47,6 +50,7 @@ public class RegionController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteRegion(@PathVariable Integer id) {
         if (!regionRepository.existsById(id)) {

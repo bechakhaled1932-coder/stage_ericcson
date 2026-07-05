@@ -4,6 +4,7 @@ import com.ericsson.radiostock.model.Remplacement;
 import com.ericsson.radiostock.repository.RemplacementRepository;
 import com.ericsson.radiostock.repository.CarteInstanceRepository;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -33,6 +34,7 @@ public class RemplacementController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIEN_TERRAIN')")
     @PostMapping
     public ResponseEntity<Remplacement> createRemplacement(@RequestBody Remplacement remplacement) {
         if (remplacement.getAncienneCarteInstance() != null && remplacement.getAncienneCarteInstance().getId() != null) {
@@ -47,6 +49,7 @@ public class RemplacementController {
         return ResponseEntity.status(201).body(saved);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIEN_TERRAIN')")
     @PutMapping("/{id}")
     public ResponseEntity<Remplacement> updateRemplacement(@PathVariable Integer id, @RequestBody Remplacement updated) {
         return remplacementRepository.findById(id)
@@ -69,6 +72,7 @@ public class RemplacementController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteRemplacement(@PathVariable Integer id) {
         if (!remplacementRepository.existsById(id)) {

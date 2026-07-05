@@ -3,6 +3,7 @@ package com.ericsson.radiostock.controller;
 import com.ericsson.radiostock.model.Depot;
 import com.ericsson.radiostock.repository.DepotRepository;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,12 +30,14 @@ public class DepotController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<Depot> createDepot(@RequestBody Depot depot) {
         Depot saved = depotRepository.save(depot);
         return ResponseEntity.status(201).body(saved);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<Depot> updateDepot(@PathVariable Integer id, @RequestBody Depot updatedDepot) {
         return depotRepository.findById(id)
@@ -50,6 +53,7 @@ public class DepotController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteDepot(@PathVariable Integer id) {
         if (!depotRepository.existsById(id)) {

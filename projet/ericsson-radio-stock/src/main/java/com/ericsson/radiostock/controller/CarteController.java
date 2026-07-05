@@ -3,6 +3,7 @@ package com.ericsson.radiostock.controller;
 import com.ericsson.radiostock.model.Carte;
 import com.ericsson.radiostock.repository.CarteRepository;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,12 +30,14 @@ public class CarteController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'RESPONSABLE_STOCK')")
     @PostMapping
     public ResponseEntity<Carte> createCarte(@RequestBody Carte carte) {
         Carte saved = carteRepository.save(carte);
         return ResponseEntity.status(201).body(saved);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'RESPONSABLE_STOCK')")
     @PutMapping("/{id}")
     public ResponseEntity<Carte> updateCarte(@PathVariable Integer id, @RequestBody Carte updated) {
         return carteRepository.findById(id)
@@ -49,6 +52,7 @@ public class CarteController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCarte(@PathVariable Integer id) {
         if (!carteRepository.existsById(id)) {

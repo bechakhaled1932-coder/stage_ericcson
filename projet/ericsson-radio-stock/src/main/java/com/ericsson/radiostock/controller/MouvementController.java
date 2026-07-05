@@ -4,6 +4,7 @@ import com.ericsson.radiostock.model.Mouvement;
 import com.ericsson.radiostock.repository.MouvementRepository;
 import com.ericsson.radiostock.repository.CarteInstanceRepository;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -33,9 +34,9 @@ public class MouvementController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'RESPONSABLE_STOCK')")
     @PostMapping
     public ResponseEntity<Mouvement> createMouvement(@RequestBody Mouvement mouvement) {
-        // On recharge la vraie CarteInstance depuis la base (avec sa version correcte)
         if (mouvement.getCarteInstance() != null && mouvement.getCarteInstance().getId() != null) {
             carteInstanceRepository.findById(mouvement.getCarteInstance().getId())
                     .ifPresent(mouvement::setCarteInstance);
@@ -44,6 +45,7 @@ public class MouvementController {
         return ResponseEntity.status(201).body(saved);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'RESPONSABLE_STOCK')")
     @PutMapping("/{id}")
     public ResponseEntity<Mouvement> updateMouvement(@PathVariable Integer id, @RequestBody Mouvement updated) {
         return mouvementRepository.findById(id)
@@ -64,6 +66,7 @@ public class MouvementController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteMouvement(@PathVariable Integer id) {
         if (!mouvementRepository.existsById(id)) {
