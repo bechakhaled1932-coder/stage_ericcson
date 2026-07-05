@@ -2,6 +2,7 @@ package com.ericsson.radiostock.controller;
 
 import com.ericsson.radiostock.model.Mouvement;
 import com.ericsson.radiostock.repository.MouvementRepository;
+import com.ericsson.radiostock.repository.CarteInstanceRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,9 +13,12 @@ import java.util.List;
 public class MouvementController {
 
     private final MouvementRepository mouvementRepository;
+    private final CarteInstanceRepository carteInstanceRepository;
 
-    public MouvementController(MouvementRepository mouvementRepository) {
+    public MouvementController(MouvementRepository mouvementRepository,
+                               CarteInstanceRepository carteInstanceRepository) {
         this.mouvementRepository = mouvementRepository;
+        this.carteInstanceRepository = carteInstanceRepository;
     }
 
     @GetMapping
@@ -31,6 +35,11 @@ public class MouvementController {
 
     @PostMapping
     public ResponseEntity<Mouvement> createMouvement(@RequestBody Mouvement mouvement) {
+        // On recharge la vraie CarteInstance depuis la base (avec sa version correcte)
+        if (mouvement.getCarteInstance() != null && mouvement.getCarteInstance().getId() != null) {
+            carteInstanceRepository.findById(mouvement.getCarteInstance().getId())
+                    .ifPresent(mouvement::setCarteInstance);
+        }
         Mouvement saved = mouvementRepository.save(mouvement);
         return ResponseEntity.status(201).body(saved);
     }
@@ -39,7 +48,10 @@ public class MouvementController {
     public ResponseEntity<Mouvement> updateMouvement(@PathVariable Integer id, @RequestBody Mouvement updated) {
         return mouvementRepository.findById(id)
                 .map(existing -> {
-                    existing.setCarteInstance(updated.getCarteInstance());
+                    if (updated.getCarteInstance() != null && updated.getCarteInstance().getId() != null) {
+                        carteInstanceRepository.findById(updated.getCarteInstance().getId())
+                                .ifPresent(existing::setCarteInstance);
+                    }
                     existing.setTypeMouvement(updated.getTypeMouvement());
                     existing.setDepotSource(updated.getDepotSource());
                     existing.setDepotDestination(updated.getDepotDestination());
