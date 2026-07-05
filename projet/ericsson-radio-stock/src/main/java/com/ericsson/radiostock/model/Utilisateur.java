@@ -24,6 +24,9 @@ public class Utilisateur {
     @Column(nullable = false, unique = true, length = 100)
     private String login;
 
+    @Column(name = "mot_de_passe", length = 255)
+    private String motDePasse;
+
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
@@ -81,6 +84,14 @@ public class Utilisateur {
 
     public void setLogin(String login) {
         this.login = login;
+    }
+
+    public String getMotDePasse() {
+        return motDePasse;
+    }
+
+    public void setMotDePasse(String motDePasse) {
+        this.motDePasse = motDePasse;
     }
 
     public RoleUtilisateur getRole() {
