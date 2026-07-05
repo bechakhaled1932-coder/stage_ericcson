@@ -6,6 +6,7 @@ import com.ericsson.radiostock.security.JwtService;
 import com.ericsson.radiostock.security.LoginRequest;
 import com.ericsson.radiostock.security.LoginResponse;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -45,5 +46,13 @@ public class AuthController {
 
         String token = jwtService.generateToken(utilisateur.getLogin(), utilisateur.getRole().name());
         return ResponseEntity.ok(new LoginResponse(token, utilisateur.getRole().name()));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<Utilisateur> getCurrentUser(Authentication authentication) {
+        String login = authentication.getName();
+        return utilisateurRepository.findByLogin(login)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }
