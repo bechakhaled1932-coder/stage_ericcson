@@ -34,7 +34,7 @@ public class PanneController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN' ,'RESPONSABLE_STOCK')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN' )")
     @PostMapping
     public ResponseEntity<Panne> createPanne(@RequestBody Panne panne) {
         if (panne.getCarteInstance() != null && panne.getCarteInstance().getId() != null) {
@@ -45,7 +45,7 @@ public class PanneController {
         return ResponseEntity.status(201).body(saved);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN' ,'RESPONSABLE_STOCK')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN' )")
     @PutMapping("/{id}")
     public ResponseEntity<Panne> updatePanne(@PathVariable Integer id, @RequestBody Panne updated) {
         return panneRepository.findById(id)
