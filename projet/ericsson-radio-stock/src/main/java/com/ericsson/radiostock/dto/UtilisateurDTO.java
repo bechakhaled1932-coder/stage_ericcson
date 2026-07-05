@@ -1,4 +1,4 @@
-package com.ericsson.radiostock.security;
+package com.ericsson.radiostock.dto;
 
 import com.ericsson.radiostock.model.Depot;
 import com.ericsson.radiostock.model.Region;

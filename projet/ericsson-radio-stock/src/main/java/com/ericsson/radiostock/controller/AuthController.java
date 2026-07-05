@@ -5,6 +5,7 @@ import com.ericsson.radiostock.repository.UtilisateurRepository;
 import com.ericsson.radiostock.security.JwtService;
 import com.ericsson.radiostock.security.LoginRequest;
 import com.ericsson.radiostock.security.LoginResponse;
+import com.ericsson.radiostock.dto.UtilisateurDTO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -49,10 +50,10 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<Utilisateur> getCurrentUser(Authentication authentication) {
+    public ResponseEntity<UtilisateurDTO> getCurrentUser(Authentication authentication) {
         String login = authentication.getName();
         return utilisateurRepository.findByLogin(login)
-                .map(ResponseEntity::ok)
+                .map(u -> ResponseEntity.ok(new UtilisateurDTO(u)))
                 .orElse(ResponseEntity.notFound().build());
     }
 }
