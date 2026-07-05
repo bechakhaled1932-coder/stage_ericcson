@@ -1,0 +1,49 @@
+package com.ericsson.radiostock.controller;
+
+import com.ericsson.radiostock.model.Utilisateur;
+import com.ericsson.radiostock.repository.UtilisateurRepository;
+import com.ericsson.radiostock.security.JwtService;
+import com.ericsson.radiostock.security.LoginRequest;
+import com.ericsson.radiostock.security.LoginResponse;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+
+    private final UtilisateurRepository utilisateurRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+
+    public AuthController(UtilisateurRepository utilisateurRepository,
+                          PasswordEncoder passwordEncoder,
+                          JwtService jwtService) {
+        this.utilisateurRepository = utilisateurRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+        var utilisateurOpt = utilisateurRepository.findByLogin(request.getLogin());
+
+        if (utilisateurOpt.isEmpty()) {
+            return ResponseEntity.status(401).body("Login ou mot de passe incorrect");
+        }
+
+        Utilisateur utilisateur = utilisateurOpt.get();
+
+        if (!passwordEncoder.matches(request.getMotDePasse(), utilisateur.getMotDePasse())) {
+            return ResponseEntity.status(401).body("Login ou mot de passe incorrect");
+        }
+
+        if (!utilisateur.getActif()) {
+            return ResponseEntity.status(403).body("Compte désactivé");
+        }
+
+        String token = jwtService.generateToken(utilisateur.getLogin(), utilisateur.getRole().name());
+        return ResponseEntity.ok(new LoginResponse(token, utilisateur.getRole().name()));
+    }
+}
