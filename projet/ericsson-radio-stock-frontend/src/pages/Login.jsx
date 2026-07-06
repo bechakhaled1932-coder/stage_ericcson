@@ -23,34 +23,42 @@ function Login() {
   };
 
   return (
-    <div style={{ maxWidth: 400, margin: '100px auto', fontFamily: 'sans-serif' }}>
-      <h2>Connexion — Ericsson Radio Stock</h2>
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: 10 }}>
-          <label>Login</label>
-          <input
-            type="text"
-            value={loginValue}
-            onChange={(e) => setLoginValue(e.target.value)}
-            style={{ width: '100%', padding: 8 }}
-            required
-          />
+    <div className="login-shell">
+      <div className="login-box">
+        <div className="card">
+          <p className="login-eyebrow">Ericsson · Tunisie</p>
+          <h1>Radio Stock</h1>
+          <p style={{ color: 'var(--text-muted)', marginBottom: 24, fontSize: '0.88rem' }}>
+            Gestion et traçabilité des cartes radio
+          </p>
+          <form onSubmit={handleSubmit}>
+            <div className="form-row">
+              <label>Identifiant</label>
+              <input
+                type="text"
+                value={loginValue}
+                onChange={(e) => setLoginValue(e.target.value)}
+                style={{ width: '100%' }}
+                required
+              />
+            </div>
+            <div className="form-row">
+              <label>Mot de passe</label>
+              <input
+                type="password"
+                value={motDePasse}
+                onChange={(e) => setMotDePasse(e.target.value)}
+                style={{ width: '100%' }}
+                required
+              />
+            </div>
+            {error && <p className="error-text">{error}</p>}
+            <button type="submit" className="btn-primary" style={{ width: '100%', marginTop: 8 }}>
+              Se connecter
+            </button>
+          </form>
         </div>
-        <div style={{ marginBottom: 10 }}>
-          <label>Mot de passe</label>
-          <input
-            type="password"
-            value={motDePasse}
-            onChange={(e) => setMotDePasse(e.target.value)}
-            style={{ width: '100%', padding: 8 }}
-            required
-          />
-        </div>
-        {error && <p style={{ color: 'red' }}>{error}</p>}
-        <button type="submit" style={{ width: '100%', padding: 10 }}>
-          Se connecter
-        </button>
-      </form>
+      </div>
     </div>
   );
 }

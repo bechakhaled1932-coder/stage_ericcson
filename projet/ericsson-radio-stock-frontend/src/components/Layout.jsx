@@ -1,62 +1,66 @@
-import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 function Layout() {
   const { role, logoutUser } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleLogout = () => {
     logoutUser();
     navigate('/login');
   };
 
-  return (
-    <div style={{ display: 'flex', minHeight: '100vh', fontFamily: 'sans-serif' }}>
-      {/* Sidebar */}
-      <nav
-        style={{
-          width: 220,
-          backgroundColor: '#1e293b',
-          color: 'white',
-          padding: 20,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 12,
-        }}
-      >
-        <h3 style={{ marginBottom: 20 }}>Radio Stock</h3>
+  const links = [
+    { to: '/dashboard', label: 'Dashboard' },
+    { to: '/stock', label: 'Stock' },
+    { to: '/pannes', label: 'Pannes' },
+    { to: '/remplacements', label: 'Remplacements' },
+    { to: '/carte', label: 'Carte' },
+  ];
 
-        <Link to="/dashboard" style={linkStyle}>Dashboard</Link>
-        <Link to="/stock" style={linkStyle}>Stock</Link>
-        <Link to="/pannes" style={linkStyle}>Pannes</Link>
-        <Link to="/remplacements" style={linkStyle}>Remplacements</Link>
-        <Link to="/carte" style={linkStyle}>Carte</Link>
+  return (
+    <div className="app-shell">
+      <nav className="sidebar">
+        <div className="sidebar-brand">
+          <div className="signal-bars">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <h3>Radio Stock</h3>
+        </div>
+
+        {links.map((l) => (
+          <Link
+            key={l.to}
+            to={l.to}
+            className={`nav-link ${location.pathname === l.to ? 'active' : ''}`}
+          >
+            {l.label}
+          </Link>
+        ))}
 
         {role === 'ADMIN' && (
-          <Link to="/admin" style={linkStyle}>Administration</Link>
+          <Link
+            to="/admin"
+            className={`nav-link ${location.pathname === '/admin' ? 'active' : ''}`}
+          >
+            Administration
+          </Link>
         )}
 
-        <div style={{ marginTop: 'auto', paddingTop: 20, borderTop: '1px solid #334155' }}>
-          <p style={{ fontSize: 13, opacity: 0.8 }}>Connecté : {role}</p>
-          <button onClick={handleLogout} style={{ width: '100%', padding: 8, marginTop: 8 }}>
+        <div className="sidebar-footer">
+          <p>{role}</p>
+          <button onClick={handleLogout} className="btn-danger" style={{ width: '100%' }}>
             Se déconnecter
           </button>
         </div>
       </nav>
 
-      {/* Zone de contenu — chaque page s'affiche ici */}
-      <main style={{ flex: 1, padding: 30, backgroundColor: '#f8fafc' }}>
+      <main className="content">
         <Outlet />
       </main>
     </div>
   );
 }
-
-const linkStyle = {
-  color: 'white',
-  textDecoration: 'none',
-  padding: '8px 12px',
-  borderRadius: 6,
-};
 
 export default Layout;
