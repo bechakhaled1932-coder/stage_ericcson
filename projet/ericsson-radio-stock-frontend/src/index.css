@@ -21,6 +21,31 @@
   --radius: 6px;
 }
 
+[data-theme="light"] {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-raised: #eef0f3;
+  --border: #dde1e7;
+  --text: #161b22;
+  --text-muted: #5b6472;
+  --accent: #d97f0a;
+  --accent-dim: #f6e2c2;
+  --signal-cyan: #0f9d92;
+}
+
+[data-theme="light"] .sidebar {
+  background: #12161c;
+}
+
+[data-theme="light"] input,
+[data-theme="light"] select {
+  background: #ffffff;
+}
+
+[data-theme="light"] .login-shell {
+  background: var(--bg);
+}
+
 * {
   box-sizing: border-box;
 }

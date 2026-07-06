@@ -4,11 +4,11 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 import { getCarteInstancesForStats } from '../services/statsService';
 
 const COLORS = {
-  EN_STOCK: '#22c55e',
-  INSTALLEE: '#3b82f6',
-  DEFECTUEUSE: '#ef4444',
-  EN_REPARATION: '#f59e0b',
-  RETIREE: '#6b7280',
+  EN_STOCK: '#34d399',
+  INSTALLEE: '#4c8dff',
+  DEFECTUEUSE: '#f2545b',
+  EN_REPARATION: '#ffb020',
+  RETIREE: '#6b7684',
 };
 
 function Dashboard() {
@@ -26,9 +26,8 @@ function Dashboard() {
     setLoading(false);
   };
 
-  if (loading) return <p>Chargement...</p>;
+  if (loading) return <p style={{ color: 'var(--text-muted)' }}>Chargement...</p>;
 
-  // Répartition par statut (pour le camembert)
   const statutCounts = carteInstances.reduce((acc, ci) => {
     acc[ci.statut] = (acc[ci.statut] || 0) + 1;
     return acc;
@@ -38,7 +37,6 @@ function Dashboard() {
     value: count,
   }));
 
-  // Répartition par dépôt (pour le bar chart)
   const depotCounts = carteInstances.reduce((acc, ci) => {
     const nomDepot = ci.depotActuel?.nom || 'Non affecté';
     acc[nomDepot] = (acc[nomDepot] || 0) + 1;
@@ -51,44 +49,39 @@ function Dashboard() {
 
   return (
     <div>
-      <h1>Dashboard</h1>
-      <p>Connecté en tant que : <strong>{role}</strong></p>
+      <div className="page-header">
+        <p className="login-eyebrow">Vue d'ensemble</p>
+        <h1>Dashboard</h1>
+        <p style={{ color: 'var(--text-muted)', marginTop: 4 }}>
+          Connecté en tant que <strong style={{ color: 'var(--text)' }}>{role}</strong>
+        </p>
+      </div>
 
-      <div style={{ display: 'flex', gap: 20, marginTop: 30, flexWrap: 'wrap' }}>
-        {/* Camembert par statut */}
-        <div style={{ backgroundColor: 'white', padding: 20, borderRadius: 8, flex: 1, minWidth: 350 }}>
+      <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
+        <div className="card" style={{ flex: 1, minWidth: 350 }}>
           <h3>Répartition par statut</h3>
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={280}>
             <PieChart>
-              <Pie
-                data={statutData}
-                dataKey="value"
-                nameKey="name"
-                cx="50%"
-                cy="50%"
-                outerRadius={100}
-                label
-              >
+              <Pie data={statutData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={95} label>
                 {statutData.map((entry, index) => (
-                  <Cell key={index} fill={COLORS[entry.name] || '#94a3b8'} />
+                  <Cell key={index} fill={COLORS[entry.name] || '#8d98aa'} />
                 ))}
               </Pie>
-              <Tooltip />
+              <Tooltip contentStyle={{ background: 'var(--surface-raised)', border: '1px solid var(--border)', borderRadius: 6 }} />
               <Legend />
             </PieChart>
           </ResponsiveContainer>
         </div>
 
-        {/* Bar chart par dépôt */}
-        <div style={{ backgroundColor: 'white', padding: 20, borderRadius: 8, flex: 1, minWidth: 350 }}>
+        <div className="card" style={{ flex: 1, minWidth: 350 }}>
           <h3>Quantité par dépôt</h3>
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={280}>
             <BarChart data={depotData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="depot" />
-              <YAxis allowDecimals={false} />
-              <Tooltip />
-              <Bar dataKey="quantite" fill="#3b82f6" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+              <XAxis dataKey="depot" stroke="var(--text-muted)" fontSize={12} />
+              <YAxis allowDecimals={false} stroke="var(--text-muted)" fontSize={12} />
+              <Tooltip contentStyle={{ background: 'var(--surface-raised)', border: '1px solid var(--border)', borderRadius: 6 }} />
+              <Bar dataKey="quantite" fill="#ffb020" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

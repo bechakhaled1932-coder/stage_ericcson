@@ -4,7 +4,6 @@ import L from 'leaflet';
 import { getDepots } from '../services/depotService';
 import { getCarteInstances } from '../services/stockService';
 
-// Correction d'un bug connu de react-leaflet : les icônes par défaut ne se chargent pas correctement
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
@@ -34,53 +33,52 @@ function CarteInteractive() {
 
   return (
     <div>
-      <h1>Carte Interactive — Dépôts en Tunisie</h1>
-      <div style={{ display: 'flex', gap: 20, marginTop: 20 }}>
-        {/* Carte */}
-        <div style={{ flex: 2, height: 500 }}>
+      <div className="page-header">
+        <p className="login-eyebrow">Géographie</p>
+        <h1>Carte Interactive — Dépôts en Tunisie</h1>
+      </div>
+
+      <div style={{ display: 'flex', gap: 20 }}>
+        <div className="card" style={{ flex: 2, height: 500, padding: 0, overflow: 'hidden' }}>
           <MapContainer center={[34.0, 9.5]} zoom={6.5} style={{ height: '100%', width: '100%' }}>
             <TileLayer
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               attribution='&copy; OpenStreetMap contributors'
             />
-            {depots
-              .filter((d) => d.latitude && d.longitude)
-              .map((depot) => (
-                <Marker
-                  key={depot.id}
-                  position={[depot.latitude, depot.longitude]}
-                  eventHandlers={{
-                    click: () => setDepotSelectionne(depot),
-                  }}
-                >
-                  <Popup>{depot.nom}</Popup>
-                </Marker>
-              ))}
+            {depots.filter((d) => d.latitude && d.longitude).map((depot) => (
+              <Marker
+                key={depot.id}
+                position={[depot.latitude, depot.longitude]}
+                eventHandlers={{ click: () => setDepotSelectionne(depot) }}
+              >
+                <Popup>{depot.nom}</Popup>
+              </Marker>
+            ))}
           </MapContainer>
         </div>
 
-        {/* Panneau d'inventaire */}
-        <div style={{ flex: 1, backgroundColor: 'white', padding: 20, borderRadius: 8 }}>
+        <div className="card" style={{ flex: 1 }}>
           {depotSelectionne ? (
             <>
-              <h3>{depotSelectionne.nom}</h3>
-              <p style={{ color: '#64748b' }}>{depotSelectionne.adresse}</p>
-              <h4 style={{ marginTop: 20 }}>Inventaire</h4>
+              <h3 style={{ marginBottom: 4 }}>{depotSelectionne.nom}</h3>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: 20 }}>
+                {depotSelectionne.adresse}
+              </p>
+              <p className="login-eyebrow" style={{ marginBottom: 12 }}>Inventaire</p>
               {inventaireDuDepot(depotSelectionne.id).length === 0 ? (
-                <p>Aucune carte en stock dans ce dépôt.</p>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>
+                  Aucune carte en stock dans ce dépôt.
+                </p>
               ) : (
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <table>
                   <thead>
-                    <tr style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
-                      <th style={{ padding: 6 }}>SN</th>
-                      <th style={{ padding: 6 }}>Statut</th>
-                    </tr>
+                    <tr><th>SN</th><th>Statut</th></tr>
                   </thead>
                   <tbody>
                     {inventaireDuDepot(depotSelectionne.id).map((ci) => (
-                      <tr key={ci.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: 6 }}>{ci.sn}</td>
-                        <td style={{ padding: 6 }}>{ci.statut}</td>
+                      <tr key={ci.id}>
+                        <td className="mono">{ci.sn}</td>
+                        <td><span className={`badge badge-${ci.statut.toLowerCase()}`}>{ci.statut}</span></td>
                       </tr>
                     ))}
                   </tbody>
@@ -88,7 +86,7 @@ function CarteInteractive() {
               )}
             </>
           ) : (
-            <p>Clique sur un dépôt pour voir son inventaire.</p>
+            <p style={{ color: 'var(--text-muted)' }}>Clique sur un dépôt pour voir son inventaire.</p>
           )}
         </div>
       </div>

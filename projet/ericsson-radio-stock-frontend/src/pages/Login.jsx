@@ -27,7 +27,7 @@ function Login() {
       <div className="login-box">
         <div className="card">
           <p className="login-eyebrow">Ericsson · Tunisie</p>
-          <h1>Radio Stock</h1>
+          <h1  >Radio Stock</h1>
           <p style={{ color: 'var(--text-muted)', marginBottom: 24, fontSize: '0.88rem' }}>
             Gestion et traçabilité des cartes radio
           </p>

@@ -10,7 +10,6 @@ function Pannes() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Champs du formulaire
   const [carteInstanceId, setCarteInstanceId] = useState('');
   const [cause, setCause] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -22,9 +21,7 @@ function Pannes() {
   const fetchData = async () => {
     try {
       const [pannesData, instancesData, userData] = await Promise.all([
-        getPannes(),
-        getCarteInstances(),
-        getCurrentUser(),
+        getPannes(), getCarteInstances(), getCurrentUser(),
       ]);
       setPannes(pannesData);
       setCarteInstances(instancesData);
@@ -46,9 +43,8 @@ function Pannes() {
         statut: 'DECLAREE',
         declarePar: { id: currentUser.id },
       });
-      setCarteInstanceId('');
-      setCause('');
-      await fetchData(); // rafraîchit la liste après création
+      setCarteInstanceId(''); setCause('');
+      await fetchData();
     } catch (err) {
       setError('Erreur lors de la déclaration de la panne');
     } finally {
@@ -56,94 +52,60 @@ function Pannes() {
     }
   };
 
-  if (loading) return <p>Chargement...</p>;
+  if (loading) return <p style={{ color: 'var(--text-muted)' }}>Chargement...</p>;
 
   return (
     <div>
-      <h1>Gestion des Pannes</h1>
+      <div className="page-header">
+        <p className="login-eyebrow">Maintenance</p>
+        <h1>Gestion des Pannes</h1>
+      </div>
 
-      {/* Formulaire de déclaration */}
-      <div style={{ backgroundColor: 'white', padding: 20, borderRadius: 8, marginBottom: 30 }}>
+      <div className="card" style={{ marginBottom: 24 }}>
         <h3>Déclarer une panne</h3>
         <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
           <div>
-            <label style={{ display: 'block', marginBottom: 4 }}>Carte concernée</label>
-            <select
-              value={carteInstanceId}
-              onChange={(e) => setCarteInstanceId(e.target.value)}
-              required
-              style={{ padding: 8, minWidth: 200 }}
-            >
+            <label>Carte concernée</label>
+            <select value={carteInstanceId} onChange={(e) => setCarteInstanceId(e.target.value)} required style={{ minWidth: 200 }}>
               <option value="">-- Sélectionner --</option>
-              {carteInstances.map((ci) => (
-                <option key={ci.id} value={ci.id}>
-                  {ci.sn} ({ci.carte?.pn})
-                </option>
-              ))}
+              {carteInstances.map((ci) => <option key={ci.id} value={ci.id}>{ci.sn} ({ci.carte?.pn})</option>)}
             </select>
           </div>
           <div>
-            <label style={{ display: 'block', marginBottom: 4 }}>Cause</label>
-            <input
-              type="text"
-              value={cause}
-              onChange={(e) => setCause(e.target.value)}
-              required
-              style={{ padding: 8, minWidth: 250 }}
-              placeholder="Ex: Surchauffe détectée"
-            />
+            <label>Cause</label>
+            <input type="text" value={cause} onChange={(e) => setCause(e.target.value)} required style={{ minWidth: 250 }} placeholder="Ex: Surchauffe détectée" />
           </div>
-          <button type="submit" disabled={submitting} style={{ padding: '8px 20px' }}>
+          <button type="submit" disabled={submitting} className="btn-primary">
             {submitting ? 'Envoi...' : 'Déclarer'}
           </button>
         </form>
-        {error && <p style={{ color: 'red', marginTop: 10 }}>{error}</p>}
+        {error && <p className="error-text">{error}</p>}
       </div>
 
-      {/* Liste des pannes existantes */}
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-        <thead>
-          <tr style={{ backgroundColor: '#e2e8f0', textAlign: 'left' }}>
-            <th style={thStyle}>SN Carte</th>
-            <th style={thStyle}>Cause</th>
-            <th style={thStyle}>Statut</th>
-            <th style={thStyle}>Déclaré par</th>
-          </tr>
-        </thead>
-        <tbody>
-          {pannes.map((p) => (
-            <tr key={p.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={tdStyle}>{p.carteInstance?.sn}</td>
-              <td style={tdStyle}>{p.cause}</td>
-              <td style={tdStyle}>
-                <span style={statutBadge(p.statut)}>{p.statut}</span>
-              </td>
-              <td style={tdStyle}>{p.declarePar?.nom} {p.declarePar?.prenom}</td>
+      <div className="card">
+        <table>
+          <thead>
+            <tr>
+              <th>SN Carte</th>
+              <th>Cause</th>
+              <th>Statut</th>
+              <th>Déclaré par</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {pannes.map((p) => (
+              <tr key={p.id}>
+                <td className="mono">{p.carteInstance?.sn}</td>
+                <td>{p.cause}</td>
+                <td><span className={`badge badge-${p.statut.toLowerCase()}`}>{p.statut}</span></td>
+                <td>{p.declarePar?.nom} {p.declarePar?.prenom}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
-
-const thStyle = { padding: 10 };
-const tdStyle = { padding: 10 };
-
-const statutBadge = (statut) => {
-  const colors = {
-    DECLAREE: '#f59e0b',
-    EN_ANALYSE: '#3b82f6',
-    EN_REPARATION: '#8b5cf6',
-    RESOLUE: '#22c55e',
-  };
-  return {
-    backgroundColor: colors[statut] || '#6b7280',
-    color: 'white',
-    padding: '4px 10px',
-    borderRadius: 12,
-    fontSize: 12,
-  };
-};
 
 export default Pannes;

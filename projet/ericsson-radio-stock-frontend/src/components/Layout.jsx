@@ -1,8 +1,10 @@
 import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 function Layout() {
   const { role, logoutUser } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -26,7 +28,7 @@ function Layout() {
           <div className="signal-bars">
             <span></span><span></span><span></span><span></span>
           </div>
-          <h3>Radio Stock</h3>
+          <h3 style={{ color: '#ffffff' }}>Radio Stock</h3>
         </div>
 
         {links.map((l) => (
@@ -50,6 +52,13 @@ function Layout() {
 
         <div className="sidebar-footer">
           <p>{role}</p>
+          <button
+            onClick={toggleTheme}
+            className="btn-danger"
+            style={{ width: '100%', marginBottom: 8, color: 'var(--text-muted)', borderColor: 'var(--border)' }}
+          >
+            {theme === 'dark' ? '☀ Mode clair' : '● Mode sombre'}
+          </button>
           <button onClick={handleLogout} className="btn-danger" style={{ width: '100%' }}>
             Se déconnecter
           </button>

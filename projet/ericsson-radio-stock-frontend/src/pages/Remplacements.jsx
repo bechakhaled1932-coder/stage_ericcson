@@ -15,7 +15,6 @@ function Remplacements() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // Champs du formulaire
   const [panneId, setPanneId] = useState('');
   const [nouvelleCarteId, setNouvelleCarteId] = useState('');
   const [siteId, setSiteId] = useState('');
@@ -28,11 +27,7 @@ function Remplacements() {
   const fetchData = async () => {
     try {
       const [remplacementsData, pannesData, instancesData, sitesData, userData] = await Promise.all([
-        getRemplacements(),
-        getPannes(),
-        getCarteInstances(),
-        getSites(),
-        getCurrentUser(),
+        getRemplacements(), getPannes(), getCarteInstances(), getSites(), getCurrentUser(),
       ]);
       setRemplacements(remplacementsData);
       setPannes(pannesData);
@@ -46,7 +41,6 @@ function Remplacements() {
     }
   };
 
-  // Panne sélectionnée, pour en extraire l'ancienne carte automatiquement
   const panneSelectionnee = pannes.find((p) => p.id === parseInt(panneId));
 
   const handleSubmit = async (e) => {
@@ -61,10 +55,7 @@ function Remplacements() {
         technicien: { id: currentUser.id },
         commentaire: commentaire,
       });
-      setPanneId('');
-      setNouvelleCarteId('');
-      setSiteId('');
-      setCommentaire('');
+      setPanneId(''); setNouvelleCarteId(''); setSiteId(''); setCommentaire('');
       await fetchData();
     } catch (err) {
       setError('Erreur lors de la création du remplacement');
@@ -73,117 +64,79 @@ function Remplacements() {
     }
   };
 
-  if (loading) return <p>Chargement...</p>;
+  if (loading) return <p style={{ color: 'var(--text-muted)' }}>Chargement...</p>;
 
-  // On ne propose que les pannes pas encore résolues comme candidates au remplacement
   const pannesDisponibles = pannes.filter((p) => p.statut !== 'RESOLUE');
-
-  // On ne propose que les cartes en stock comme "nouvelle carte"
   const cartesDisponibles = carteInstances.filter((ci) => ci.statut === 'EN_STOCK');
 
   return (
     <div>
-      <h1>Remplacements</h1>
+      <div className="page-header">
+        <p className="login-eyebrow">Maintenance</p>
+        <h1>Remplacements</h1>
+      </div>
 
-      <div style={{ backgroundColor: 'white', padding: 20, borderRadius: 8, marginBottom: 30 }}>
+      <div className="card" style={{ marginBottom: 24 }}>
         <h3>Enregistrer un remplacement</h3>
         <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
           <div>
-            <label style={{ display: 'block', marginBottom: 4 }}>Panne concernée</label>
-            <select
-              value={panneId}
-              onChange={(e) => setPanneId(e.target.value)}
-              required
-              style={{ padding: 8, minWidth: 220 }}
-            >
+            <label>Panne concernée</label>
+            <select value={panneId} onChange={(e) => setPanneId(e.target.value)} required style={{ minWidth: 220 }}>
               <option value="">-- Sélectionner --</option>
-              {pannesDisponibles.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.carteInstance?.sn} — {p.cause}
-                </option>
-              ))}
+              {pannesDisponibles.map((p) => <option key={p.id} value={p.id}>{p.carteInstance?.sn} — {p.cause}</option>)}
             </select>
           </div>
-
           <div>
-            <label style={{ display: 'block', marginBottom: 4 }}>Nouvelle carte</label>
-            <select
-              value={nouvelleCarteId}
-              onChange={(e) => setNouvelleCarteId(e.target.value)}
-              required
-              style={{ padding: 8, minWidth: 200 }}
-            >
+            <label>Nouvelle carte</label>
+            <select value={nouvelleCarteId} onChange={(e) => setNouvelleCarteId(e.target.value)} required style={{ minWidth: 200 }}>
               <option value="">-- Sélectionner --</option>
-              {cartesDisponibles.map((ci) => (
-                <option key={ci.id} value={ci.id}>
-                  {ci.sn} ({ci.carte?.pn})
-                </option>
-              ))}
+              {cartesDisponibles.map((ci) => <option key={ci.id} value={ci.id}>{ci.sn} ({ci.carte?.pn})</option>)}
             </select>
           </div>
-
           <div>
-            <label style={{ display: 'block', marginBottom: 4 }}>Site</label>
-            <select
-              value={siteId}
-              onChange={(e) => setSiteId(e.target.value)}
-              required
-              style={{ padding: 8, minWidth: 180 }}
-            >
+            <label>Site</label>
+            <select value={siteId} onChange={(e) => setSiteId(e.target.value)} required style={{ minWidth: 180 }}>
               <option value="">-- Sélectionner --</option>
-              {sites.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.nom}
-                </option>
-              ))}
+              {sites.map((s) => <option key={s.id} value={s.id}>{s.nom}</option>)}
             </select>
           </div>
-
           <div>
-            <label style={{ display: 'block', marginBottom: 4 }}>Commentaire</label>
-            <input
-              type="text"
-              value={commentaire}
-              onChange={(e) => setCommentaire(e.target.value)}
-              style={{ padding: 8, minWidth: 200 }}
-              placeholder="Optionnel"
-            />
+            <label>Commentaire</label>
+            <input type="text" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} style={{ minWidth: 200 }} placeholder="Optionnel" />
           </div>
-
-          <button type="submit" disabled={submitting} style={{ padding: '8px 20px' }}>
+          <button type="submit" disabled={submitting} className="btn-primary">
             {submitting ? 'Envoi...' : 'Enregistrer'}
           </button>
         </form>
-        {error && <p style={{ color: 'red', marginTop: 10 }}>{error}</p>}
+        {error && <p className="error-text">{error}</p>}
       </div>
 
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-        <thead>
-          <tr style={{ backgroundColor: '#e2e8f0', textAlign: 'left' }}>
-            <th style={thStyle}>Ancienne carte (SN)</th>
-            <th style={thStyle}>Nouvelle carte (SN)</th>
-            <th style={thStyle}>Site</th>
-            <th style={thStyle}>Technicien</th>
-            <th style={thStyle}>Commentaire</th>
-          </tr>
-        </thead>
-        <tbody>
-          {remplacements.map((r) => (
-            <tr key={r.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={tdStyle}>{r.ancienneCarteInstance?.sn}</td>
-              <td style={tdStyle}>{r.nouvelleCarteInstance?.sn}</td>
-              <td style={tdStyle}>{r.site?.nom}</td>
-              <td style={tdStyle}>{r.technicien?.nom} {r.technicien?.prenom}</td>
-              <td style={tdStyle}>{r.commentaire}</td>
+      <div className="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Ancienne carte (SN)</th>
+              <th>Nouvelle carte (SN)</th>
+              <th>Site</th>
+              <th>Technicien</th>
+              <th>Commentaire</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {remplacements.map((r) => (
+              <tr key={r.id}>
+                <td className="mono">{r.ancienneCarteInstance?.sn}</td>
+                <td className="mono">{r.nouvelleCarteInstance?.sn}</td>
+                <td>{r.site?.nom}</td>
+                <td>{r.technicien?.nom} {r.technicien?.prenom}</td>
+                <td>{r.commentaire}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
-
-const thStyle = { padding: 10 };
-const tdStyle = { padding: 10 };
 
 export default Remplacements;
