@@ -28,7 +28,7 @@ function Layout() {
           <div className="signal-bars">
             <span></span><span></span><span></span><span></span>
           </div>
-          <h3 style={{ color: '#ffffff' }}>Radio Stock</h3>
+          <h3 style={{ color: '#ffffff' }}><image src="/logo/logo.png" alt="Logo" ></image>Radio Stock</h3>
         </div>
 
         {links.map((l) => (
