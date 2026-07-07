@@ -26,9 +26,9 @@ function Layout() {
       <nav className="sidebar">
         <div className="sidebar-brand">
           <div className="signal-bars">
-            <span></span><span></span><span></span><span></span>
+            {/*<span></span><span></span><span></span><span></span>*/}
           </div>
-          <h3 style={{ color: '#ffffff' }}><image src="/logo/logo.png" alt="Logo" ></image>Radio Stock</h3>
+          <h3 style={{ color: '#ffffff' }}><img src="/logo/logo.png" alt="Logo" style={{ width: '20px', height: '20px', objectFit: 'contain' }} />   Radio Stock</h3>
         </div>
 
         {links.map((l) => (
