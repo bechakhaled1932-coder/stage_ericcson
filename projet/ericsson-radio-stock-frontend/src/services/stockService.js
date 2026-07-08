@@ -14,3 +14,8 @@ export const createCarteInstance = async (data) => {
   const response = await api.post('/carte-instances', data);
   return response.data;
 };
+
+export const createCarte = async (data) => {
+  const response = await api.post('/cartes', data);
+  return response.data;
+};

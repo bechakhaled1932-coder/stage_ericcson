@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getCartes, getCarteInstances, createCarteInstance } from '../services/stockService';
+import { getCartes, getCarteInstances, createCarteInstance, createCarte } from '../services/stockService';
 import { getDepots } from '../services/depotService';
 
 function Stock() {
@@ -13,6 +13,12 @@ function Stock() {
   const [sn, setSn] = useState('');
   const [carteId, setCarteId] = useState('');
   const [depotId, setDepotId] = useState('');
+
+  // Champs pour créer un nouveau type de carte (nouveau PN)
+  const [nouveauPn, setNouveauPn] = useState('');
+  const [nouvelleDesignation, setNouvelleDesignation] = useState('');
+
+  const NOUVEAU_TYPE = 'NOUVEAU';
 
   useEffect(() => {
     fetchData();
@@ -39,13 +45,29 @@ function Stock() {
     e.preventDefault();
     setSubmitting(true);
     try {
+      let finalCarteId = carteId;
+
+      // Si l'utilisateur a choisi de créer un nouveau type de carte
+      if (carteId === NOUVEAU_TYPE) {
+        const nouvelleCarte = await createCarte({
+          pn: nouveauPn,
+          designation: nouvelleDesignation,
+        });
+        finalCarteId = nouvelleCarte.id;
+      }
+
       await createCarteInstance({
         sn: sn,
-        carte: { id: parseInt(carteId) },
+        carte: { id: parseInt(finalCarteId) },
         depotActuel: { id: parseInt(depotId) },
         statut: 'EN_STOCK',
       });
-      setSn(''); setCarteId(''); setDepotId('');
+
+      setSn('');
+      setCarteId('');
+      setDepotId('');
+      setNouveauPn('');
+      setNouvelleDesignation('');
       await fetchData();
     } catch (err) {
       setError('Erreur lors de la réception de la carte (SN peut-être déjà existant)');
@@ -67,27 +89,74 @@ function Stock() {
         <h3>Réceptionner une carte</h3>
         <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
           <div>
-            <label>Part Number (PN)</label>
-            <input type="text" value={sn} onChange={(e) => setSn(e.target.value)} required style={{ minWidth: 180 }} placeholder="Ex: SN-2026-000003" />
-          </div>
-          <div>
             <label>Numéro de série (SN)</label>
-            <input type="text" value={sn} onChange={(e) => setSn(e.target.value)} required style={{ minWidth: 180 }} placeholder="Ex: SN-2026-000003" />
+            <input
+              type="text"
+              value={sn}
+              onChange={(e) => setSn(e.target.value)}
+              required
+              style={{ minWidth: 180 }}
+              placeholder="Ex: SN-2026-000003"
+            />
           </div>
+
           <div>
             <label>Type de carte</label>
-            <select value={carteId} onChange={(e) => setCarteId(e.target.value)} required style={{ minWidth: 200 }}>
+            <select
+              value={carteId}
+              onChange={(e) => setCarteId(e.target.value)}
+              required
+              style={{ minWidth: 200 }}
+            >
               <option value="">-- Sélectionner --</option>
-              {cartes.map((c) => <option key={c.id} value={c.id}>{c.pn} — {c.designation}</option>)}
+              {cartes.map((c) => (
+                <option key={c.id} value={c.id}>{c.pn} — {c.designation}</option>
+              ))}
+              <option value={NOUVEAU_TYPE}>+ Nouveau type de carte</option>
             </select>
           </div>
+
+          {/* Champs affichés uniquement si l'utilisateur crée un nouveau type */}
+          {carteId === NOUVEAU_TYPE && (
+            <>
+              <div>
+                <label>Part Number (PN)</label>
+                <input
+                  type="text"
+                  value={nouveauPn}
+                  onChange={(e) => setNouveauPn(e.target.value)}
+                  required
+                  style={{ minWidth: 160 }}
+                  placeholder="Ex: PN-RADIO-5G-002"
+                />
+              </div>
+              <div>
+                <label>Désignation</label>
+                <input
+                  type="text"
+                  value={nouvelleDesignation}
+                  onChange={(e) => setNouvelleDesignation(e.target.value)}
+                  required
+                  style={{ minWidth: 200 }}
+                  placeholder="Ex: Carte RADIO 5G Ericsson"
+                />
+              </div>
+            </>
+          )}
+
           <div>
             <label>Dépôt de réception</label>
-            <select value={depotId} onChange={(e) => setDepotId(e.target.value)} required style={{ minWidth: 200 }}>
+            <select
+              value={depotId}
+              onChange={(e) => setDepotId(e.target.value)}
+              required
+              style={{ minWidth: 200 }}
+            >
               <option value="">-- Sélectionner --</option>
               {depots.map((d) => <option key={d.id} value={d.id}>{d.nom}</option>)}
             </select>
           </div>
+
           <button type="submit" disabled={submitting} className="btn-primary">
             {submitting ? 'Envoi...' : 'Réceptionner'}
           </button>
