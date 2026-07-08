@@ -81,10 +81,12 @@ function Remplacements() {
         <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
           <div>
             <label>Panne concernée</label>
-            <select value={panneId} onChange={(e) => setPanneId(e.target.value)} required style={{ minWidth: 220 }}>
+            <input type="text" value={panneSelectionnee ? `${panneSelectionnee.carteInstance?.sn} — ${panneSelectionnee.cause}` : ''} readOnly style={{ minWidth: 220 }} placeholder="Décrire la panne" />
+            {/*<select value={panneId} onChange={(e) => setPanneId(e.target.value)} required style={{ minWidth: 220 }}>
               <option value="">-- Sélectionner --</option>
               {pannesDisponibles.map((p) => <option key={p.id} value={p.id}>{p.carteInstance?.sn} — {p.cause}</option>)}
             </select>
+            */}
           </div>
           <div>
             <label>Nouvelle carte</label>
