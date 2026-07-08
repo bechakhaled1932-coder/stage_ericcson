@@ -39,7 +39,7 @@ function CarteInteractive() {
       </div>
 
       <div style={{ display: 'flex', gap: 20 }}>
-        <div className="card" style={{ flex: 2, height: 500, padding: 0, overflow: 'hidden' }}>
+        <div className="card" style={{ flex: 2, height: 1000, padding: 0, overflow: 'hidden' }}>
           <MapContainer center={[34.0, 9.5]} zoom={6.5} style={{ height: '100%', width: '100%' }}>
             <TileLayer
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
