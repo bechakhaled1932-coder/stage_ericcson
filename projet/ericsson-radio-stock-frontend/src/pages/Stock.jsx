@@ -67,7 +67,7 @@ function Stock() {
         <h3>Réceptionner une carte</h3>
         <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
           <div>
-            <label>Numéro de série (SN)</label>
+            <label>Part Number (PN)</label>
             <input type="text" value={sn} onChange={(e) => setSn(e.target.value)} required style={{ minWidth: 180 }} placeholder="Ex: SN-2026-000003" />
           </div>
           <div>
