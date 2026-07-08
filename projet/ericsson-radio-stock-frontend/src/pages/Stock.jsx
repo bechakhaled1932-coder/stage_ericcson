@@ -11,10 +11,10 @@ function Stock() {
   const [submitting, setSubmitting] = useState(false);
 
   const [sn, setSn] = useState('');
+  const [quantite, setQuantite] = useState(1);
   const [carteId, setCarteId] = useState('');
   const [depotId, setDepotId] = useState('');
 
-  // Champs pour créer un nouveau type de carte (nouveau PN)
   const [nouveauPn, setNouveauPn] = useState('');
   const [nouvelleDesignation, setNouvelleDesignation] = useState('');
 
@@ -47,7 +47,6 @@ function Stock() {
     try {
       let finalCarteId = carteId;
 
-      // Si l'utilisateur a choisi de créer un nouveau type de carte
       if (carteId === NOUVEAU_TYPE) {
         const nouvelleCarte = await createCarte({
           pn: nouveauPn,
@@ -56,27 +55,53 @@ function Stock() {
         finalCarteId = nouvelleCarte.id;
       }
 
-      await createCarteInstance({
-        sn: sn,
-        carte: { id: parseInt(finalCarteId) },
-        depotActuel: { id: parseInt(depotId) },
-        statut: 'EN_STOCK',
-      });
+      const nb = parseInt(quantite) || 1;
+
+      // Si quantité = 1, on garde le SN tel quel. Sinon, on suffixe -1, -2, -3...
+      for (let i = 1; i <= nb; i++) {
+        const snFinal = nb === 1 ? sn : `${sn}-${i}`;
+        await createCarteInstance({
+          sn: snFinal,
+          carte: { id: parseInt(finalCarteId) },
+          depotActuel: { id: parseInt(depotId) },
+          statut: 'EN_STOCK',
+        });
+      }
 
       setSn('');
+      setQuantite(1);
       setCarteId('');
       setDepotId('');
       setNouveauPn('');
       setNouvelleDesignation('');
       await fetchData();
     } catch (err) {
-      setError('Erreur lors de la réception de la carte (SN peut-être déjà existant)');
+      setError('Erreur lors de la réception (SN peut-être déjà existant)');
     } finally {
       setSubmitting(false);
     }
   };
 
   if (loading) return <p style={{ color: 'var(--text-muted)' }}>Chargement...</p>;
+
+  // Regroupe les cartes par type + dépôt + statut, pour l'affichage
+  const stockGroupe = carteInstances.reduce((acc, ci) => {
+    const key = `${ci.carte?.id}-${ci.depotActuel?.id}-${ci.statut}`;
+    if (!acc[key]) {
+      acc[key] = {
+        pn: ci.carte?.pn,
+        designation: ci.carte?.designation,
+        depot: ci.depotActuel?.nom || '—',
+        statut: ci.statut,
+        quantite: 0,
+        sns: [],
+      };
+    }
+    acc[key].quantite += 1;
+    acc[key].sns.push(ci.sn);
+    return acc;
+  }, {});
+  const stockGroupeArray = Object.values(stockGroupe);
 
   return (
     <div>
@@ -89,7 +114,7 @@ function Stock() {
         <h3>Réceptionner une carte</h3>
         <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
           <div>
-            <label>Numéro de série (SN)</label>
+            <label>Numéro de série de base (SN)</label>
             <input
               type="text"
               value={sn}
@@ -97,6 +122,18 @@ function Stock() {
               required
               style={{ minWidth: 180 }}
               placeholder="Ex: SN-2026-000003"
+            />
+          </div>
+
+          <div>
+            <label>Quantité</label>
+            <input
+              type="number"
+              min="1"
+              value={quantite}
+              onChange={(e) => setQuantite(e.target.value)}
+              required
+              style={{ minWidth: 90 }}
             />
           </div>
 
@@ -116,7 +153,6 @@ function Stock() {
             </select>
           </div>
 
-          {/* Champs affichés uniquement si l'utilisateur crée un nouveau type */}
           {carteId === NOUVEAU_TYPE && (
             <>
               <div>
@@ -161,6 +197,11 @@ function Stock() {
             {submitting ? 'Envoi...' : 'Réceptionner'}
           </button>
         </form>
+        {quantite > 1 && (
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginTop: 10 }}>
+            {quantite} cartes seront créées avec les SN : {sn || '...'}-1, {sn || '...'}-2, ... {sn || '...'}-{quantite}
+          </p>
+        )}
         {error && <p className="error-text">{error}</p>}
       </div>
 
@@ -168,21 +209,21 @@ function Stock() {
         <table>
           <thead>
             <tr>
-              <th>SN</th>
               <th>Carte (PN)</th>
+              <th>Désignation</th>
+              <th>Dépôt</th>
               <th>Statut</th>
-              <th>Dépôt actuel</th>
-              <th>Site actuel</th>
+              <th>Quantité</th>
             </tr>
           </thead>
           <tbody>
-            {carteInstances.map((ci) => (
-              <tr key={ci.id}>
-                <td className="mono">{ci.sn}</td>
-                <td>{ci.carte?.pn}</td>
-                <td><span className={`badge badge-${ci.statut.toLowerCase()}`}>{ci.statut}</span></td>
-                <td>{ci.depotActuel?.nom || '—'}</td>
-                <td>{ci.siteActuel?.nom || '—'}</td>
+            {stockGroupeArray.map((g, index) => (
+              <tr key={index}>
+                <td className="mono">{g.pn}</td>
+                <td>{g.designation}</td>
+                <td>{g.depot}</td>
+                <td><span className={`badge badge-${g.statut.toLowerCase()}`}>{g.statut}</span></td>
+                <td style={{ fontWeight: 600 }}>{g.quantite}</td>
               </tr>
             ))}
           </tbody>
