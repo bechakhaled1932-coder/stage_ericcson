@@ -71,6 +71,10 @@ function Stock() {
             <input type="text" value={sn} onChange={(e) => setSn(e.target.value)} required style={{ minWidth: 180 }} placeholder="Ex: SN-2026-000003" />
           </div>
           <div>
+            <label>Numéro de série (SN)</label>
+            <input type="text" value={sn} onChange={(e) => setSn(e.target.value)} required style={{ minWidth: 180 }} placeholder="Ex: SN-2026-000003" />
+          </div>
+          <div>
             <label>Type de carte</label>
             <select value={carteId} onChange={(e) => setCarteId(e.target.value)} required style={{ minWidth: 200 }}>
               <option value="">-- Sélectionner --</option>

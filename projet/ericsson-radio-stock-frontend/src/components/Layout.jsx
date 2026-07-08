@@ -18,7 +18,7 @@ function Layout() {
     { to: '/stock', label: 'Stock' },
     { to: '/pannes', label: 'Pannes' },
     { to: '/remplacements', label: 'Remplacements' },
-    { to: '/carte', label: 'Carte' },
+    { to: '/carte', label: 'carte' },
   ];
 
   return (
