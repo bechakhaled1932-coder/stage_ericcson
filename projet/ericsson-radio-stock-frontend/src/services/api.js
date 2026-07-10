@@ -4,7 +4,6 @@ const api = axios.create({
   baseURL: 'http://localhost:8081/api',
 });
 
-// Intercepteur : ajoute automatiquement le token JWT à chaque requête
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) {
@@ -12,5 +11,18 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
+
+// Si le serveur répond 401 (token invalide/expiré), on déconnecte proprement
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('role');
+      window.location.href = '/login';
+    }
+    return Promise.reject(error);
+  }
+);
 
 export default api;

@@ -51,9 +51,15 @@ public class AuthController {
 
     @GetMapping("/me")
     public ResponseEntity<UtilisateurDTO> getCurrentUser(Authentication authentication) {
+        // Injection de la vérification de sécurité
+        if (authentication == null) {
+            return ResponseEntity.status(401).build();
+        }
+
         String login = authentication.getName();
         return utilisateurRepository.findByLogin(login)
                 .map(u -> ResponseEntity.ok(new UtilisateurDTO(u)))
                 .orElse(ResponseEntity.notFound().build());
     }
+
 }
