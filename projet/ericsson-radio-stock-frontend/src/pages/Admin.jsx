@@ -28,6 +28,11 @@ function Admin() {
   const [depotRegionId, setDepotRegionId] = useState('');
   const [submittingDepot, setSubmittingDepot] = useState(false);
 
+  const [excelFile, setExcelFile] = useState(null);
+  const [excelDepotId, setExcelDepotId] = useState('');
+  const [importing, setImporting] = useState(false);
+  const [importResult, setImportResult] = useState(null);
+
   useEffect(() => {
     fetchData();
   }, []);
@@ -89,6 +94,22 @@ function Admin() {
     }
   };
 
+  const handleImportExcel = async (e) => {
+    e.preventDefault();
+    if (!excelFile || !excelDepotId) return;
+    setImporting(true);
+    setImportResult(null);
+    try {
+      const result = await importExcel(excelFile, excelDepotId);
+      setImportResult(result);
+      await fetchData();
+    } catch (err) {
+      setError("Erreur lors de l'import du fichier Excel");
+    } finally {
+      setImporting(false);
+    }
+  };
+
   if (loading) return <p style={{ color: 'var(--text-muted)' }}>Chargement...</p>;
 
   return (
@@ -140,7 +161,7 @@ function Admin() {
         </table>
       </div>
 
-      <div className="card">
+      <div className="card" style={{ marginBottom: 24 }}>
         <h3>Créer un dépôt</h3>
         <form onSubmit={handleCreateDepot} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
           <input placeholder="Nom" value={depotNom} onChange={(e) => setDepotNom(e.target.value)} required />
@@ -174,6 +195,46 @@ function Admin() {
             ))}
           </tbody>
         </table>
+      </div>
+
+      <div className="card">
+        <h3>Importer un fichier Excel</h3>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginBottom: 16 }}>
+          Feuilles attendues : Good Module, Faulty Module, Suivie Retour, Feuil1
+        </p>
+        <form onSubmit={handleImportExcel} style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+          <div>
+            <label>Fichier Excel</label>
+            <input
+              type="file"
+              accept=".xlsx,.xls"
+              onChange={(e) => setExcelFile(e.target.files[0])}
+              required
+            />
+          </div>
+          <div>
+            <label>Dépôt de rattachement</label>
+            <select
+              value={excelDepotId}
+              onChange={(e) => setExcelDepotId(e.target.value)}
+              required
+              style={{ minWidth: 200 }}
+            >
+              <option value="">-- Sélectionner --</option>
+              {depots.map((d) => <option key={d.id} value={d.id}>{d.nom}</option>)}
+            </select>
+          </div>
+          <button type="submit" disabled={importing} className="btn-primary">
+            {importing ? 'Import en cours...' : 'Importer'}
+          </button>
+        </form>
+
+        {importResult && (
+          <p style={{ color: 'var(--status-stock)', fontSize: '0.85rem', marginTop: 12 }}>
+            ✓ {importResult.cartesAjoutees} nouvelles cartes, {importResult.stockLignes} lignes de stock,{' '}
+            {importResult.mouvementLignes} lignes de mouvement importées.
+          </p>
+        )}
       </div>
     </div>
   );
