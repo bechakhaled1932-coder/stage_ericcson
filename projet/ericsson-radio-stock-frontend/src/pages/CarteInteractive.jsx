@@ -38,7 +38,7 @@ function CarteInteractive() {
         <h1>Carte Interactive — Dépôts en Tunisie</h1>
       </div>
 
-      <div style={{ display: 'flex', gap: 20 }}>
+      <div className="map-layout" style={{ display: 'flex', gap: 20 }}>
         <div className="card" style={{ flex: 2, height: 1000, padding: 0, overflow: 'hidden' }}>
           <MapContainer center={[34.0, 9.5]} zoom={6.5} style={{ height: '100%', width: '100%' }}>
             <TileLayer
