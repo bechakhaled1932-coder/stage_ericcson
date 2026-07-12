@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -7,6 +8,7 @@ function Layout() {
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = () => {
     logoutUser();
@@ -18,23 +20,38 @@ function Layout() {
     { to: '/stock', label: 'Stock' },
     { to: '/pannes', label: 'Pannes' },
     { to: '/remplacements', label: 'Remplacements' },
-    { to: '/carte', label: 'carte' },
+    { to: '/carte', label: 'Carte' },
   ];
+
+  const handleNavClick = () => setMenuOpen(false);
 
   return (
     <div className="app-shell">
-      <nav className="sidebar">
+      {/* Barre supérieure visible uniquement sur mobile */}
+      <div className="mobile-topbar">
         <div className="sidebar-brand">
-          <div className="signal-bars">
-            {/*<span></span><span></span><span></span><span></span>*/}
-          </div>
-          <h3 style={{ color: '#ffffff' }}><img src="/logo/logo.png" alt="Logo" style={{ width: '20px', height: '20px', objectFit: 'contain' }} />   Radio Stock</h3>
+          <div className="signal-bars"><span></span><span></span><span></span><span></span></div>
+          <h3>Radio Stock</h3>
+        </div>
+        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)}>
+          {menuOpen ? '✕' : '☰'}
+        </button>
+      </div>
+
+      {/* Overlay pour fermer le menu en cliquant à côté (mobile) */}
+      {menuOpen && <div className="sidebar-overlay" onClick={() => setMenuOpen(false)} />}
+
+      <nav className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
+        <div className="sidebar-brand desktop-only">
+          <div className="signal-bars"><span></span><span></span><span></span><span></span></div>
+          <h3>Radio Stock</h3>
         </div>
 
         {links.map((l) => (
           <Link
             key={l.to}
             to={l.to}
+            onClick={handleNavClick}
             className={`nav-link ${location.pathname === l.to ? 'active' : ''}`}
           >
             {l.label}
@@ -44,6 +61,7 @@ function Layout() {
         {role === 'ADMIN' && (
           <Link
             to="/admin"
+            onClick={handleNavClick}
             className={`nav-link ${location.pathname === '/admin' ? 'active' : ''}`}
           >
             Administration

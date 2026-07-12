@@ -313,3 +313,107 @@ td.mono, .sn {
   font-size: 0.85rem;
   margin-top: 10px;
 }
+
+
+/* Barre mobile — cachée par défaut sur desktop */
+.mobile-topbar {
+  display: none;
+}
+
+.menu-toggle {
+  background: transparent;
+  color: var(--text);
+  font-size: 1.4rem;
+  padding: 6px 10px;
+}
+
+.sidebar-overlay {
+  display: none;
+}
+
+.desktop-only {
+  display: flex;
+}
+
+/* --- Adaptations mobile --- */
+@media (max-width: 768px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .mobile-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0c0f14;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .desktop-only {
+    display: none;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 40;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    width: 250px;
+  }
+
+  .sidebar-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 35;
+  }
+
+  .content {
+    padding: 20px 16px;
+  }
+
+  /* Formulaires : un champ par ligne */
+  form {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+  form > div {
+    width: 100%;
+  }
+  form input,
+  form select {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  form button {
+    width: 100%;
+  }
+
+  /* Tableaux : scroll horizontal plutôt que débordement cassé */
+  .card {
+    padding: 16px;
+    overflow-x: auto;
+  }
+  table {
+    min-width: 560px;
+  }
+
+  h1 { font-size: 1.2rem; }
+
+  /* Carte interactive : empiler carte + panneau d'inventaire */
+  .map-layout {
+    flex-direction: column;
+  }
+}
