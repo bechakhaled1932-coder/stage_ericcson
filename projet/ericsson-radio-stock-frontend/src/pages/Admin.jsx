@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getUtilisateurs, createUtilisateur, deleteUtilisateur, createDepot } from '../services/adminService';
 import { getRegions } from '../services/regionService';
 import { getDepots } from '../services/depotService';
+import { importExcel } from '../services/importService';
 
 const ROLES = ['ADMIN', 'RESPONSABLE_STOCK', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN', 'RESPONSABLE_REGIONAL'];
 
