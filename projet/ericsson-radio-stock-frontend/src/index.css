@@ -347,7 +347,7 @@ td.mono, .sn {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #0c0f14;
+    background: #333d4d;
     padding: 14px 16px;
     border-bottom: 1px solid var(--border);
     position: sticky;
@@ -415,4 +415,12 @@ td.mono, .sn {
   .map-layout {
     flex-direction: column;
   }
+}
+
+
+.brand-logo {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  border-radius: 4px;
 }

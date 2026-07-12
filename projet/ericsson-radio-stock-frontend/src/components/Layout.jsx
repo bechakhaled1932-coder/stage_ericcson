@@ -3,6 +3,15 @@ import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 
+function Logo() {
+  return (
+    <div className="sidebar-brand">
+      <img src="/logo/logo.png" alt="Radio Stock" className="brand-logo" />
+      <h3>Radio Stock</h3>
+    </div>
+  );
+}
+
 function Layout() {
   const { role, logoutUser } = useAuth();
   const { theme, toggleTheme } = useTheme();
@@ -20,31 +29,25 @@ function Layout() {
     { to: '/stock', label: 'Stock' },
     { to: '/pannes', label: 'Pannes' },
     { to: '/remplacements', label: 'Remplacements' },
-    { to: '/carte', label: 'Carte' },
+    { to: '/carte', label: 'carte' },
   ];
 
   const handleNavClick = () => setMenuOpen(false);
 
   return (
     <div className="app-shell">
-      {/* Barre supérieure visible uniquement sur mobile */}
       <div className="mobile-topbar">
-        <div className="sidebar-brand">
-          <div className="signal-bars"><span></span><span></span><span></span><span></span></div>
-          <h3>Radio Stock</h3>
-        </div>
+        <Logo />
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)}>
           {menuOpen ? '✕' : '☰'}
         </button>
       </div>
 
-      {/* Overlay pour fermer le menu en cliquant à côté (mobile) */}
       {menuOpen && <div className="sidebar-overlay" onClick={() => setMenuOpen(false)} />}
 
       <nav className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
-        <div className="sidebar-brand desktop-only">
-          <div className="signal-bars"><span></span><span></span><span></span><span></span></div>
-          <h3>Radio Stock</h3>
+        <div className="desktop-only">
+          <Logo />
         </div>
 
         {links.map((l) => (
