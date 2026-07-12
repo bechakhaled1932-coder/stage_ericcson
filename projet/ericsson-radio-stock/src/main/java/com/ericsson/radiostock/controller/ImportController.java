@@ -34,13 +34,11 @@ public class ImportController {
             int stockLignes = 0;
             int mouvementLignes = 0;
 
-            // --- Good Module + Faulty Module ---
             cartesAjoutees += upsertCartesFromSheet(wb, "Good Module", "Reference", "Product Name");
             cartesAjoutees += upsertCartesFromSheet(wb, "Faulty Module", "Reference", "Product Name");
             stockLignes += importStockSheet(wb, "Good Module", "GOOD", depotId);
             stockLignes += importStockSheet(wb, "Faulty Module", "FAULTY", depotId);
 
-            // --- Suivie Retour + Feuil1 ---
             cartesAjoutees += upsertCartesFromSheet(wb, "Suivie Retour", "Item", null);
             cartesAjoutees += upsertCartesFromSheet(wb, "Feuil1", "Item", null);
             mouvementLignes += importMouvementSheet(wb, "Suivie Retour", "SUIVI_RETOUR", depotId);
@@ -120,7 +118,7 @@ public class ImportController {
         return row.getCell(idx.get(header));
     }
 
-    /** Ajoute au catalogue `carte` les références absentes trouvées dans une feuille. */
+    /** Ajoute au catalogue `carte` les références absentes trouvées dans une feuille (traitement par lot). */
     private int upsertCartesFromSheet(Workbook wb, String sheetName, String refHeader, String nameHeader) {
         Sheet sheet = getSheet(wb, sheetName);
         Map<String, Integer> idx = headerIndex(sheet);
@@ -129,7 +127,9 @@ public class ImportController {
         Set<String> existing = new HashSet<>(
                 jdbcTemplate.queryForList("SELECT pn FROM carte", String.class));
 
-        int added = 0;
+        String sql = "INSERT INTO carte (pn, designation) VALUES (?, ?)";
+        List<Object[]> batchArgs = new ArrayList<>();
+
         for (int r = 1; r <= sheet.getLastRowNum(); r++) {
             Row row = sheet.getRow(r);
             if (row == null) continue;
@@ -139,19 +139,25 @@ public class ImportController {
             String designation = nameHeader != null ? getStringValue(cellAt(row, idx, nameHeader)) : null;
             if (designation == null) designation = ref;
 
-            jdbcTemplate.update(
-                    "INSERT INTO carte (pn, designation) VALUES (?, ?)",
-                    ref, designation);
-            existing.add(ref);
-            added++;
+            batchArgs.add(new Object[]{ref, designation});
+            existing.add(ref); // évite les doublons si la référence apparaît plusieurs fois dans la feuille
         }
-        return added;
+
+        if (!batchArgs.isEmpty()) {
+            jdbcTemplate.batchUpdate(sql, batchArgs);
+        }
+        return batchArgs.size();
     }
 
+    /** Import du stock (Good Module / Faulty Module), traitement par lot. */
     private int importStockSheet(Workbook wb, String sheetName, String sourceLabel, Integer depotId) {
         Sheet sheet = getSheet(wb, sheetName);
         Map<String, Integer> idx = headerIndex(sheet);
-        int count = 0;
+
+        String sql = "INSERT INTO stock_legacy_snapshot " +
+                "(source_sheet, product_name, reference, position_code, actual_stock, depot_id) " +
+                "VALUES (?, ?, ?, ?, ?, ?)";
+        List<Object[]> batchArgs = new ArrayList<>();
 
         for (int r = 1; r <= sheet.getLastRowNum(); r++) {
             Row row = sheet.getRow(r);
@@ -159,22 +165,33 @@ public class ImportController {
             String ref = getStringValue(cellAt(row, idx, "Reference"));
             if (ref == null) continue;
 
-            String productName = getStringValue(cellAt(row, idx, "Product Name"));
-            String position = getStringValue(cellAt(row, idx, "Position"));
-            Integer actualStock = getIntValue(cellAt(row, idx, "Actual Stock"));
-
-            jdbcTemplate.update(
-                    "INSERT INTO stock_legacy_snapshot (source_sheet, product_name, reference, position_code, actual_stock, depot_id) VALUES (?, ?, ?, ?, ?, ?)",
-                    sourceLabel, productName, ref, position, actualStock, depotId);
-            count++;
+            batchArgs.add(new Object[]{
+                    sourceLabel,
+                    getStringValue(cellAt(row, idx, "Product Name")),
+                    ref,
+                    getStringValue(cellAt(row, idx, "Position")),
+                    getIntValue(cellAt(row, idx, "Actual Stock")),
+                    depotId
+            });
         }
-        return count;
+
+        if (!batchArgs.isEmpty()) {
+            jdbcTemplate.batchUpdate(sql, batchArgs);
+        }
+        return batchArgs.size();
     }
 
+    /** Import des mouvements (Suivie Retour / Feuil1), traitement par lot. */
     private int importMouvementSheet(Workbook wb, String sheetName, String sourceLabel, Integer depotId) {
         Sheet sheet = getSheet(wb, sheetName);
         Map<String, Integer> idx = headerIndex(sheet);
-        int count = 0;
+
+        String sql = "INSERT INTO mouvement_legacy " +
+                "(source_sheet, date_mouvement, bl, reference, site, drt_brut, " +
+                "site_delivery, site_return_ok, rma_received, site_return_faulty, rma_export, livraison_tt, " +
+                "projet_to_spms, spms_to_projet, projet_to_spms_faulty, depot_id) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        List<Object[]> batchArgs = new ArrayList<>();
 
         for (int r = 1; r <= sheet.getLastRowNum(); r++) {
             Row row = sheet.getRow(r);
@@ -183,33 +200,30 @@ public class ImportController {
             if (ref == null) continue;
 
             LocalDate date = getDateValue(cellAt(row, idx, "Date"));
-            String bl = getStringValue(cellAt(row, idx, "BL"));
-            String site = getStringValue(cellAt(row, idx, "SITE"));
-            String drt = getStringValue(cellAt(row, idx, "DRT"));
 
-            Integer siteDelivery = getIntValue(cellAt(row, idx, "Site Delivery"));
-            Integer siteReturnOk = getIntValue(cellAt(row, idx, "Site return (OK)"));
-            Integer rmaReceived = getIntValue(cellAt(row, idx, "RMA Recieved"));
-            Integer siteReturnFaulty = getIntValue(cellAt(row, idx, "Site return (Faulty)"));
-            Integer rmaExport = getIntValue(cellAt(row, idx, "RMA Export"));
-            Integer livraisonTt = getIntValue(cellAt(row, idx, "Livraison TT"));
-            Integer projetToSpms = getIntValue(cellAt(row, idx, "Projet To SPMS"));
-            Integer spmsToProjet = getIntValue(cellAt(row, idx, "SPMS To Projet"));
-            Integer projetToSpmsFaulty = getIntValue(cellAt(row, idx, "Projet To SPMS (Faulty)"));
-
-            jdbcTemplate.update(
-                    "INSERT INTO mouvement_legacy (source_sheet, date_mouvement, bl, reference, site, drt_brut, " +
-                            "site_delivery, site_return_ok, rma_received, site_return_faulty, rma_export, livraison_tt, " +
-                            "projet_to_spms, spms_to_projet, projet_to_spms_faulty, depot_id) " +
-                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            batchArgs.add(new Object[]{
                     sourceLabel,
                     date != null ? Date.valueOf(date) : null,
-                    bl, ref, site, drt,
-                    siteDelivery, siteReturnOk, rmaReceived, siteReturnFaulty, rmaExport, livraisonTt,
-                    projetToSpms, spmsToProjet, projetToSpmsFaulty,
-                    depotId);
-            count++;
+                    getStringValue(cellAt(row, idx, "BL")),
+                    ref,
+                    getStringValue(cellAt(row, idx, "SITE")),
+                    getStringValue(cellAt(row, idx, "DRT")),
+                    getIntValue(cellAt(row, idx, "Site Delivery")),
+                    getIntValue(cellAt(row, idx, "Site return (OK)")),
+                    getIntValue(cellAt(row, idx, "RMA Recieved")),
+                    getIntValue(cellAt(row, idx, "Site return (Faulty)")),
+                    getIntValue(cellAt(row, idx, "RMA Export")),
+                    getIntValue(cellAt(row, idx, "Livraison TT")),
+                    getIntValue(cellAt(row, idx, "Projet To SPMS")),
+                    getIntValue(cellAt(row, idx, "SPMS To Projet")),
+                    getIntValue(cellAt(row, idx, "Projet To SPMS (Faulty)")),
+                    depotId
+            });
         }
-        return count;
+
+        if (!batchArgs.isEmpty()) {
+            jdbcTemplate.batchUpdate(sql, batchArgs);
+        }
+        return batchArgs.size();
     }
 }
