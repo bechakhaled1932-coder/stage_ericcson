@@ -315,6 +315,8 @@ td.mono, .sn {
 }
 
 
+
+
 /* Barre mobile — cachée par défaut sur desktop */
 .mobile-topbar {
   display: none;
@@ -384,7 +386,6 @@ td.mono, .sn {
     padding: 20px 16px;
   }
 
-  /* Formulaires : un champ par ligne */
   form {
     flex-direction: column;
     align-items: stretch !important;
@@ -401,7 +402,6 @@ td.mono, .sn {
     width: 100%;
   }
 
-  /* Tableaux : scroll horizontal plutôt que débordement cassé */
   .card {
     padding: 16px;
     overflow-x: auto;
@@ -412,7 +412,6 @@ td.mono, .sn {
 
   h1 { font-size: 1.2rem; }
 
-  /* Carte interactive : empiler carte + panneau d'inventaire */
   .map-layout {
     flex-direction: column;
   }
