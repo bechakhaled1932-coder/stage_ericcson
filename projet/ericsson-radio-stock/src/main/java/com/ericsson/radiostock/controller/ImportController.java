@@ -94,8 +94,18 @@ public class ImportController {
     private Integer getIntValue(Cell cell) {
         if (cell == null) return null;
         try {
-            if (cell.getCellType() == CellType.NUMERIC) return (int) cell.getNumericCellValue();
-            if (cell.getCellType() == CellType.STRING) {
+            CellType type = cell.getCellType();
+            if (type == CellType.FORMULA) {
+                type = cell.getCachedFormulaResultType();
+                if (type == CellType.NUMERIC) return (int) cell.getNumericCellValue();
+                if (type == CellType.STRING) {
+                    String s = cell.getStringCellValue().trim();
+                    return s.isEmpty() ? null : Integer.parseInt(s);
+                }
+                return null;
+            }
+            if (type == CellType.NUMERIC) return (int) cell.getNumericCellValue();
+            if (type == CellType.STRING) {
                 String s = cell.getStringCellValue().trim();
                 return s.isEmpty() ? null : Integer.parseInt(s);
             }
@@ -251,16 +261,25 @@ public class ImportController {
         List<Object[]> batchArgs = new ArrayList<>();
         Map<String, Integer> snCounters = new HashMap<>();
 
+        int refNullCount = 0;
+        int carteIdNullCount = 0;
+        int qtyNullCount = 0;
+        String firstRef = null;
+        Integer firstQty = null;
+
         for (int r = 1; r <= sheet.getLastRowNum(); r++) {
             Row row = sheet.getRow(r);
             if (row == null) continue;
             String ref = getStringValue(cellAt(row, idx, "Reference"));
-            if (ref == null) continue;
+            if (ref == null) { refNullCount++; continue; }
+            if (firstRef == null) firstRef = ref;
+
             Integer carteId = pnToId.get(ref);
-            if (carteId == null) continue;
+            if (carteId == null) { carteIdNullCount++; continue; }
 
             Integer qty = getIntValue(cellAt(row, idx, "Actual Stock"));
-            if (qty == null || qty <= 0) continue;
+            if (firstQty == null) firstQty = qty;
+            if (qty == null || qty <= 0) { qtyNullCount++; continue; }
 
             String position = getStringValue(cellAt(row, idx, "Position"));
             String key = ref + "-" + (position != null ? position : "NA");
@@ -271,6 +290,16 @@ public class ImportController {
                 batchArgs.add(new Object[]{sn, carteId, depotId, statutValue});
             }
         }
+
+        System.out.println("[IMPORT DEBUG] feuille=" + sheetName
+                + " idxKeys=" + idx.keySet()
+                + " pnToIdSize=" + pnToId.size()
+                + " refNull=" + refNullCount
+                + " carteIdNull=" + carteIdNullCount
+                + " qtyNull=" + qtyNullCount
+                + " firstRef=[" + firstRef + "]"
+                + " firstQty=" + firstQty
+                + " toInsert=" + batchArgs.size());
 
         if (!batchArgs.isEmpty()) {
             jdbcTemplate.batchUpdate(sql, batchArgs);
