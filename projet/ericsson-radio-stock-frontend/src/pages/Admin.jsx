@@ -229,12 +229,12 @@ function Admin() {
           </button>
         </form>
 
-        {importResult && (
-          <p style={{ color: 'var(--status-stock)', fontSize: '0.85rem', marginTop: 12 }}>
-            ✓ {importResult.cartesAjoutees} nouvelles cartes, {importResult.stockLignes} lignes de stock,{' '}
-            {importResult.mouvementLignes} lignes de mouvement importées.
-          </p>
-        )}
+      {importResult && (
+        <p style={{ color: 'var(--status-stock)', fontSize: '0.85rem', marginTop: 12 }}>
+    ✓     {importResult.cartesAjoutees} nouvelles cartes, {importResult.carteInstancesCreees} exemplaires physiques créés,{' '}
+          {importResult.stockLignes} lignes de stock, {importResult.mouvementLignes} lignes de mouvement importées.
+        </p>
+      )}
       </div>
     </div>
   );

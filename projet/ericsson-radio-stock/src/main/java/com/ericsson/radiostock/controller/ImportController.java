@@ -39,6 +39,11 @@ public class ImportController {
             stockLignes += importStockSheet(wb, "Good Module", "GOOD", depotId);
             stockLignes += importStockSheet(wb, "Faulty Module", "FAULTY", depotId);
 
+            // Génère les vraies cartes physiques (carte_instance) pour que Stock/Dashboard/Carte se mettent à jour
+            int instancesCreees = 0;
+            instancesCreees += generateCarteInstancesFromStock(wb, "Good Module", "EN_STOCK", depotId);
+            instancesCreees += generateCarteInstancesFromStock(wb, "Faulty Module", "DEFECTUEUSE", depotId);
+
             cartesAjoutees += upsertCartesFromSheet(wb, "Suivie Retour", "Item", null);
             cartesAjoutees += upsertCartesFromSheet(wb, "Feuil1", "Item", null);
             mouvementLignes += importMouvementSheet(wb, "Suivie Retour", "SUIVI_RETOUR", depotId);
@@ -47,6 +52,7 @@ public class ImportController {
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("cartesAjoutees", cartesAjoutees);
             result.put("stockLignes", stockLignes);
+            result.put("carteInstancesCreees", instancesCreees);
             result.put("mouvementLignes", mouvementLignes);
             return ResponseEntity.ok(result);
 
@@ -219,6 +225,51 @@ public class ImportController {
                     getIntValue(cellAt(row, idx, "Projet To SPMS (Faulty)")),
                     depotId
             });
+        }
+
+        if (!batchArgs.isEmpty()) {
+            jdbcTemplate.batchUpdate(sql, batchArgs);
+        }
+        return batchArgs.size();
+    }
+
+    /**
+     * Génère de vraies cartes physiques (carte_instance) à partir d'une feuille de stock,
+     * en créant `Actual Stock` exemplaires par référence, avec un SN synthétique mais traçable
+     * (Reference-Position-numéro). C'est ce qui fait apparaître le stock dans Stock/Dashboard/Carte.
+     */
+    private int generateCarteInstancesFromStock(Workbook wb, String sheetName, String statutValue, Integer depotId) {
+        Sheet sheet = getSheet(wb, sheetName);
+        Map<String, Integer> idx = headerIndex(sheet);
+
+        Map<String, Integer> pnToId = new HashMap<>();
+        jdbcTemplate.query("SELECT id, pn FROM carte", rs -> {
+            pnToId.put(rs.getString("pn"), rs.getInt("id"));
+        });
+
+        String sql = "INSERT INTO carte_instance (sn, carte_id, depot_actuel_id, statut) VALUES (?, ?, ?, ?::statut_carte)";
+        List<Object[]> batchArgs = new ArrayList<>();
+        Map<String, Integer> snCounters = new HashMap<>();
+
+        for (int r = 1; r <= sheet.getLastRowNum(); r++) {
+            Row row = sheet.getRow(r);
+            if (row == null) continue;
+            String ref = getStringValue(cellAt(row, idx, "Reference"));
+            if (ref == null) continue;
+            Integer carteId = pnToId.get(ref);
+            if (carteId == null) continue;
+
+            Integer qty = getIntValue(cellAt(row, idx, "Actual Stock"));
+            if (qty == null || qty <= 0) continue;
+
+            String position = getStringValue(cellAt(row, idx, "Position"));
+            String key = ref + "-" + (position != null ? position : "NA");
+
+            for (int i = 0; i < qty; i++) {
+                int counter = snCounters.merge(key, 1, Integer::sum);
+                String sn = key + "-" + counter;
+                batchArgs.add(new Object[]{sn, carteId, depotId, statutValue});
+            }
         }
 
         if (!batchArgs.isEmpty()) {
