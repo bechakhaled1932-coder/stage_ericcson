@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { getUtilisateurs, createUtilisateur, deleteUtilisateur, createDepot } from '../services/adminService';
 import { getRegions } from '../services/regionService';
 import { getDepots } from '../services/depotService';
-import { importExcel } from '../services/importService';
+import { importExcel, importStockTemplate } from '../services/importService';
+import { getCurrentUser } from '../services/authService';
 
 const ROLES = ['ADMIN', 'RESPONSABLE_STOCK', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN', 'RESPONSABLE_REGIONAL'];
 
@@ -32,6 +33,11 @@ function Admin() {
   const [excelDepotId, setExcelDepotId] = useState('');
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState(null);
+  const [templateFile, setTemplateFile] = useState(null);
+  const [templateDepotId, setTemplateDepotId] = useState('');
+  const [importingTemplate, setImportingTemplate] = useState(false);
+  const [templateResult, setTemplateResult] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
 
   useEffect(() => {
     fetchData();
