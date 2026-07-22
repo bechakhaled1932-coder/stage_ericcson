@@ -3,6 +3,7 @@ package com.ericsson.radiostock.controller;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -39,7 +40,6 @@ public class ImportController {
             stockLignes += importStockSheet(wb, "Good Module", "GOOD", depotId);
             stockLignes += importStockSheet(wb, "Faulty Module", "FAULTY", depotId);
 
-            // Génère les vraies cartes physiques (carte_instance) pour que Stock/Dashboard/Carte se mettent à jour
             int instancesCreees = 0;
             instancesCreees += generateCarteInstancesFromStock(wb, "Good Module", "EN_STOCK", depotId);
             instancesCreees += generateCarteInstancesFromStock(wb, "Faulty Module", "DEFECTUEUSE", depotId);
@@ -63,6 +63,128 @@ public class ImportController {
         }
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'RESPONSABLE_STOCK')")
+    @PostMapping("/stock-template")
+    public ResponseEntity<Map<String, Object>> importStockTemplate(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam("depotId") Integer depotId,
+            @RequestParam("utilisateurId") Integer utilisateurId) {
+
+        try (InputStream is = file.getInputStream(); Workbook wb = WorkbookFactory.create(is)) {
+            Sheet sheet = getSheet(wb, "Stock");
+            Map<String, Integer> idx = headerIndex(sheet);
+
+            Map<String, Integer> pnToId = new HashMap<>();
+            jdbcTemplate.query("SELECT id, pn FROM carte", (RowCallbackHandler) rs -> {
+                pnToId.put(rs.getString("pn"), rs.getInt("id"));
+            });
+
+            Map<String, Integer> siteNomToId = new HashMap<>();
+            jdbcTemplate.query("SELECT id, nom FROM site", (RowCallbackHandler) rs -> {
+                siteNomToId.put(rs.getString("nom"), rs.getInt("id"));
+            });
+
+            int cartesAjoutees = 0;
+            Map<String, Integer> snSiteId = new HashMap<>();
+            List<Object[]> instanceArgs = new ArrayList<>();
+            int sitesNonTrouves = 0;
+            int counter = 0;
+
+            for (int r = 1; r <= sheet.getLastRowNum(); r++) {
+                Row row = sheet.getRow(r);
+                if (row == null) continue;
+
+                String pn = getStringValue(cellAt(row, idx, "PN"));
+                if (pn == null) continue;
+
+                Integer carteId = pnToId.get(pn);
+                if (carteId == null) {
+                    String designation = getStringValue(cellAt(row, idx, "Designation"));
+                    if (designation == null) designation = pn;
+                    jdbcTemplate.update("INSERT INTO carte (pn, designation) VALUES (?, ?)", pn, designation);
+                    carteId = jdbcTemplate.queryForObject("SELECT id FROM carte WHERE pn = ?", Integer.class, pn);
+                    pnToId.put(pn, carteId);
+                    cartesAjoutees++;
+                }
+
+                boolean defectueuse = parseBool(getStringValue(cellAt(row, idx, "Defectueuse")));
+                boolean enReparation = parseBool(getStringValue(cellAt(row, idx, "En reparation")));
+                boolean retour = parseBool(getStringValue(cellAt(row, idx, "Retour")));
+                String siteOrigine = getStringValue(cellAt(row, idx, "Site origine"));
+
+                String statut = !defectueuse ? "EN_STOCK" : (enReparation ? "EN_REPARATION" : "DEFECTUEUSE");
+
+                String sn = getStringValue(cellAt(row, idx, "SN"));
+                Integer qty = getIntValue(cellAt(row, idx, "Quantite"));
+
+                List<String> snsForRow = new ArrayList<>();
+                if (sn != null) {
+                    snsForRow.add(sn);
+                } else {
+                    int n = (qty != null && qty > 0) ? qty : 1;
+                    for (int i = 0; i < n; i++) {
+                        counter++;
+                        snsForRow.add("AUTO-" + pn + "-" + counter);
+                    }
+                }
+
+                Integer siteId = null;
+                if (retour && siteOrigine != null) {
+                    siteId = siteNomToId.get(siteOrigine);
+                    if (siteId == null) sitesNonTrouves++;
+                }
+
+                for (String s : snsForRow) {
+                    instanceArgs.add(new Object[]{s, carteId, depotId, statut});
+                    if (retour && siteId != null) {
+                        snSiteId.put(s, siteId);
+                    }
+                }
+            }
+
+            if (!instanceArgs.isEmpty()) {
+                jdbcTemplate.batchUpdate(
+                        "INSERT INTO carte_instance (sn, carte_id, depot_actuel_id, statut) VALUES (?, ?, ?, ?::statut_carte)",
+                        instanceArgs);
+            }
+
+            int mouvementsCrees = 0;
+            if (!snSiteId.isEmpty()) {
+                Map<String, Integer> snToInstanceId = new HashMap<>();
+                for (String sn : snSiteId.keySet()) {
+                    Integer id = jdbcTemplate.queryForObject(
+                            "SELECT id FROM carte_instance WHERE sn = ?", Integer.class, sn);
+                    snToInstanceId.put(sn, id);
+                }
+
+                List<Object[]> mouvementArgs = new ArrayList<>();
+                for (Map.Entry<String, Integer> e : snSiteId.entrySet()) {
+                    mouvementArgs.add(new Object[]{
+                            snToInstanceId.get(e.getKey()), "RETOUR_REPARATION",
+                            e.getValue(), depotId, utilisateurId
+                    });
+                }
+                jdbcTemplate.batchUpdate(
+                        "INSERT INTO mouvement (carte_instance_id, type_mouvement, site_id, depot_destination_id, utilisateur_id) " +
+                                "VALUES (?, ?::type_mouvement, ?, ?, ?)",
+                        mouvementArgs);
+                mouvementsCrees = mouvementArgs.size();
+            }
+
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("cartesAjoutees", cartesAjoutees);
+            result.put("instancesCreees", instanceArgs.size());
+            result.put("mouvementsCrees", mouvementsCrees);
+            result.put("sitesNonTrouves", sitesNonTrouves);
+            return ResponseEntity.ok(result);
+
+        } catch (Exception e) {
+            Map<String, Object> error = new LinkedHashMap<>();
+            error.put("erreur", "Import échoué : " + e.getMessage());
+            return ResponseEntity.status(500).body(error);
+        }
+    }
+
     // ---------- Helpers ----------
 
     private Sheet getSheet(Workbook wb, String name) {
@@ -71,7 +193,6 @@ public class ImportController {
         return s;
     }
 
-    /** Construit un index {en-tête -> numéro de colonne} depuis la première ligne. */
     private Map<String, Integer> headerIndex(Sheet sheet) {
         Map<String, Integer> map = new HashMap<>();
         Row header = sheet.getRow(0);
@@ -134,7 +255,6 @@ public class ImportController {
         return row.getCell(idx.get(header));
     }
 
-    /** Ajoute au catalogue `carte` les références absentes trouvées dans une feuille (traitement par lot). */
     private int upsertCartesFromSheet(Workbook wb, String sheetName, String refHeader, String nameHeader) {
         Sheet sheet = getSheet(wb, sheetName);
         Map<String, Integer> idx = headerIndex(sheet);
@@ -156,7 +276,7 @@ public class ImportController {
             if (designation == null) designation = ref;
 
             batchArgs.add(new Object[]{ref, designation});
-            existing.add(ref); // évite les doublons si la référence apparaît plusieurs fois dans la feuille
+            existing.add(ref);
         }
 
         if (!batchArgs.isEmpty()) {
@@ -165,7 +285,6 @@ public class ImportController {
         return batchArgs.size();
     }
 
-    /** Import du stock (Good Module / Faulty Module), traitement par lot. */
     private int importStockSheet(Workbook wb, String sheetName, String sourceLabel, Integer depotId) {
         Sheet sheet = getSheet(wb, sheetName);
         Map<String, Integer> idx = headerIndex(sheet);
@@ -197,7 +316,6 @@ public class ImportController {
         return batchArgs.size();
     }
 
-    /** Import des mouvements (Suivie Retour / Feuil1), traitement par lot. */
     private int importMouvementSheet(Workbook wb, String sheetName, String sourceLabel, Integer depotId) {
         Sheet sheet = getSheet(wb, sheetName);
         Map<String, Integer> idx = headerIndex(sheet);
@@ -243,17 +361,12 @@ public class ImportController {
         return batchArgs.size();
     }
 
-    /**
-     * Génère de vraies cartes physiques (carte_instance) à partir d'une feuille de stock,
-     * en créant `Actual Stock` exemplaires par référence, avec un SN synthétique mais traçable
-     * (Reference-Position-numéro). C'est ce qui fait apparaître le stock dans Stock/Dashboard/Carte.
-     */
     private int generateCarteInstancesFromStock(Workbook wb, String sheetName, String statutValue, Integer depotId) {
         Sheet sheet = getSheet(wb, sheetName);
         Map<String, Integer> idx = headerIndex(sheet);
 
         Map<String, Integer> pnToId = new HashMap<>();
-        jdbcTemplate.query("SELECT id, pn FROM carte", rs -> {
+        jdbcTemplate.query("SELECT id, pn FROM carte", (RowCallbackHandler) rs -> {
             pnToId.put(rs.getString("pn"), rs.getInt("id"));
         });
 
@@ -261,25 +374,17 @@ public class ImportController {
         List<Object[]> batchArgs = new ArrayList<>();
         Map<String, Integer> snCounters = new HashMap<>();
 
-        int refNullCount = 0;
-        int carteIdNullCount = 0;
-        int qtyNullCount = 0;
-        String firstRef = null;
-        Integer firstQty = null;
-
         for (int r = 1; r <= sheet.getLastRowNum(); r++) {
             Row row = sheet.getRow(r);
             if (row == null) continue;
             String ref = getStringValue(cellAt(row, idx, "Reference"));
-            if (ref == null) { refNullCount++; continue; }
-            if (firstRef == null) firstRef = ref;
+            if (ref == null) continue;
 
             Integer carteId = pnToId.get(ref);
-            if (carteId == null) { carteIdNullCount++; continue; }
+            if (carteId == null) continue;
 
             Integer qty = getIntValue(cellAt(row, idx, "Actual Stock"));
-            if (firstQty == null) firstQty = qty;
-            if (qty == null || qty <= 0) { qtyNullCount++; continue; }
+            if (qty == null || qty <= 0) continue;
 
             String position = getStringValue(cellAt(row, idx, "Position"));
             String key = ref + "-" + (position != null ? position : "NA");
@@ -291,19 +396,15 @@ public class ImportController {
             }
         }
 
-        System.out.println("[IMPORT DEBUG] feuille=" + sheetName
-                + " idxKeys=" + idx.keySet()
-                + " pnToIdSize=" + pnToId.size()
-                + " refNull=" + refNullCount
-                + " carteIdNull=" + carteIdNullCount
-                + " qtyNull=" + qtyNullCount
-                + " firstRef=[" + firstRef + "]"
-                + " firstQty=" + firstQty
-                + " toInsert=" + batchArgs.size());
-
         if (!batchArgs.isEmpty()) {
             jdbcTemplate.batchUpdate(sql, batchArgs);
         }
         return batchArgs.size();
+    }
+
+    private boolean parseBool(String s) {
+        if (s == null) return false;
+        String v = s.trim().toLowerCase();
+        return v.equals("oui") || v.equals("yes") || v.equals("1") || v.equals("true");
     }
 }
