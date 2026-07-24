@@ -7,7 +7,8 @@ import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
+import com.ericsson.radiostock.dto.RetourManuelRequest;
+import com.ericsson.radiostock.dto.StockManuelRequest;
 import java.io.InputStream;
 import java.sql.Date;
 import java.time.LocalDate;
