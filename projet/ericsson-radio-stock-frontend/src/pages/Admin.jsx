@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { getUtilisateurs, createUtilisateur, deleteUtilisateur, createDepot } from '../services/adminService';
 import { getRegions } from '../services/regionService';
 import { getDepots } from '../services/depotService';
-import { importExcel, importStockTemplate } from '../services/importService';
+import { importExcel, importStockTemplate, importRetourManuel, importStockManuel } from '../services/importService';
 import { getCurrentUser } from '../services/authService';
 
 const ROLES = ['ADMIN', 'RESPONSABLE_STOCK', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN', 'RESPONSABLE_REGIONAL'];
@@ -33,11 +33,31 @@ function Admin() {
   const [excelDepotId, setExcelDepotId] = useState('');
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState(null);
+
   const [templateFile, setTemplateFile] = useState(null);
   const [templateDepotId, setTemplateDepotId] = useState('');
   const [importingTemplate, setImportingTemplate] = useState(false);
   const [templateResult, setTemplateResult] = useState(null);
+
   const [currentUser, setCurrentUser] = useState(null);
+
+  // Formulaire retour manuel
+  const [retourPn, setRetourPn] = useState('');
+  const [retourSn, setRetourSn] = useState('');
+  const [retourSite, setRetourSite] = useState('');
+  const [retourFaulty, setRetourFaulty] = useState(false);
+  const [retourDate, setRetourDate] = useState('');
+  const [retourDepotId, setRetourDepotId] = useState('');
+  const [submittingRetour, setSubmittingRetour] = useState(false);
+  const [retourResult, setRetourResult] = useState(null);
+
+  // Formulaire stock manuel
+  const [stockPn, setStockPn] = useState('');
+  const [stockSn, setStockSn] = useState('');
+  const [stockQuantite, setStockQuantite] = useState(1);
+  const [stockDepotId, setStockDepotId] = useState('');
+  const [submittingStock, setSubmittingStock] = useState(false);
+  const [stockResult, setStockResult] = useState(null);
 
   useEffect(() => {
     fetchData();
@@ -45,12 +65,13 @@ function Admin() {
 
   const fetchData = async () => {
     try {
-      const [usersData, depotsData, regionsData] = await Promise.all([
-        getUtilisateurs(), getDepots(), getRegions(),
+      const [usersData, depotsData, regionsData, userData] = await Promise.all([
+        getUtilisateurs(), getDepots(), getRegions(), getCurrentUser(),
       ]);
       setUtilisateurs(usersData);
       setDepots(depotsData);
       setRegions(regionsData);
+      setCurrentUser(userData);
     } catch (err) {
       setError('Erreur lors du chargement des données');
     } finally {
@@ -113,6 +134,51 @@ function Admin() {
       setError("Erreur lors de l'import du fichier Excel");
     } finally {
       setImporting(false);
+    }
+  };
+
+  const handleRetourManuel = async (e) => {
+    e.preventDefault();
+    setSubmittingRetour(true);
+    setRetourResult(null);
+    try {
+      const result = await importRetourManuel({
+        pn: retourPn,
+        sn: retourSn,
+        siteOrigine: retourSite,
+        faulty: retourFaulty,
+        dateRetour: retourDate || null,
+        depotId: parseInt(retourDepotId),
+        utilisateurId: currentUser.id,
+      });
+      setRetourResult(result);
+      setRetourPn(''); setRetourSn(''); setRetourSite(''); setRetourFaulty(false); setRetourDate('');
+      await fetchData();
+    } catch (err) {
+      setError("Erreur lors de l'enregistrement du retour");
+    } finally {
+      setSubmittingRetour(false);
+    }
+  };
+
+  const handleStockManuel = async (e) => {
+    e.preventDefault();
+    setSubmittingStock(true);
+    setStockResult(null);
+    try {
+      const result = await importStockManuel({
+        pn: stockPn,
+        sn: stockSn || null,
+        quantite: stockSn ? null : parseInt(stockQuantite),
+        depotId: parseInt(stockDepotId),
+      });
+      setStockResult(result);
+      setStockPn(''); setStockSn(''); setStockQuantite(1);
+      await fetchData();
+    } catch (err) {
+      setError("Erreur lors de l'ajout au stock");
+    } finally {
+      setSubmittingStock(false);
     }
   };
 
@@ -203,7 +269,7 @@ function Admin() {
         </table>
       </div>
 
-      <div className="card">
+      <div className="card" style={{ marginBottom: 24 }}>
         <h3>Importer un fichier Excel</h3>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginBottom: 16 }}>
           Feuilles attendues : Good Module, Faulty Module, Suivie Retour, Feuil1
@@ -235,12 +301,95 @@ function Admin() {
           </button>
         </form>
 
-      {importResult && (
-        <p style={{ color: 'var(--status-stock)', fontSize: '0.85rem', marginTop: 12 }}>
-    ✓     {importResult.cartesAjoutees} nouvelles cartes, {importResult.carteInstancesCreees} exemplaires physiques créés,{' '}
-          {importResult.stockLignes} lignes de stock, {importResult.mouvementLignes} lignes de mouvement importées.
-        </p>
-      )}
+        {importResult && (
+          <p style={{ color: 'var(--status-stock)', fontSize: '0.85rem', marginTop: 12 }}>
+            ✓ {importResult.cartesAjoutees} nouvelles cartes, {importResult.carteInstancesCreees} exemplaires physiques créés,{' '}
+            {importResult.stockLignes} lignes de stock, {importResult.mouvementLignes} lignes de mouvement importées.
+          </p>
+        )}
+      </div>
+
+      <div className="card" style={{ marginBottom: 24 }}>
+        <h3>Enregistrer un retour (saisie manuelle)</h3>
+        <form onSubmit={handleRetourManuel} style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+          <div>
+            <label>PN</label>
+            <input value={retourPn} onChange={(e) => setRetourPn(e.target.value)} required style={{ minWidth: 150 }} />
+          </div>
+          <div>
+            <label>SN</label>
+            <input value={retourSn} onChange={(e) => setRetourSn(e.target.value)} required style={{ minWidth: 150 }} />
+          </div>
+          <div>
+            <label>Site d'origine</label>
+            <input value={retourSite} onChange={(e) => setRetourSite(e.target.value)} placeholder="Nom du site" style={{ minWidth: 180 }} />
+          </div>
+          <div>
+            <label>Date de retour</label>
+            <input type="date" value={retourDate} onChange={(e) => setRetourDate(e.target.value)} />
+          </div>
+          <div>
+            <label>Dépôt de réception</label>
+            <select value={retourDepotId} onChange={(e) => setRetourDepotId(e.target.value)} required style={{ minWidth: 180 }}>
+              <option value="">-- Sélectionner --</option>
+              {depots.map((d) => <option key={d.id} value={d.id}>{d.nom}</option>)}
+            </select>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, paddingBottom: 9 }}>
+            <input
+              type="checkbox"
+              id="faultyCheck"
+              checked={retourFaulty}
+              onChange={(e) => setRetourFaulty(e.target.checked)}
+              style={{ width: 'auto' }}
+            />
+            <label htmlFor="faultyCheck" style={{ margin: 0 }}>Défectueuse</label>
+          </div>
+          <button type="submit" disabled={submittingRetour} className="btn-primary">
+            {submittingRetour ? 'Envoi...' : 'Enregistrer'}
+          </button>
+        </form>
+        {retourResult && (
+          <p style={{ color: 'var(--status-stock)', fontSize: '0.85rem', marginTop: 12 }}>
+            ✓ Retour enregistré
+            {retourResult.siteNonTrouve && (
+              <span style={{ color: 'var(--status-reparation)' }}> (site non trouvé, mouvement sans site précis)</span>
+            )}
+          </p>
+        )}
+      </div>
+
+      <div className="card">
+        <h3>Ajouter au stock (saisie manuelle)</h3>
+        <form onSubmit={handleStockManuel} style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+          <div>
+            <label>PN</label>
+            <input value={stockPn} onChange={(e) => setStockPn(e.target.value)} required style={{ minWidth: 150 }} />
+          </div>
+          <div>
+            <label>SN (optionnel)</label>
+            <input value={stockSn} onChange={(e) => setStockSn(e.target.value)} placeholder="Laisser vide si quantité" style={{ minWidth: 180 }} />
+          </div>
+          <div>
+            <label>Quantité (si SN vide)</label>
+            <input type="number" min="1" value={stockQuantite} onChange={(e) => setStockQuantite(e.target.value)} style={{ minWidth: 90 }} disabled={!!stockSn} />
+          </div>
+          <div>
+            <label>Dépôt</label>
+            <select value={stockDepotId} onChange={(e) => setStockDepotId(e.target.value)} required style={{ minWidth: 180 }}>
+              <option value="">-- Sélectionner --</option>
+              {depots.map((d) => <option key={d.id} value={d.id}>{d.nom}</option>)}
+            </select>
+          </div>
+          <button type="submit" disabled={submittingStock} className="btn-primary">
+            {submittingStock ? 'Envoi...' : 'Ajouter'}
+          </button>
+        </form>
+        {stockResult && (
+          <p style={{ color: 'var(--status-stock)', fontSize: '0.85rem', marginTop: 12 }}>
+            ✓ {stockResult.instancesCreees} exemplaire(s) ajouté(s) au stock
+          </p>
+        )}
       </div>
     </div>
   );

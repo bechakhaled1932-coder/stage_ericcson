@@ -16,3 +16,13 @@ export const importStockTemplate = async (file, depotId, utilisateurId) => {
   const response = await api.post('/import/stock-template', formData);
   return response.data;
 };
+
+export const importRetourManuel = async (data) => {
+  const response = await api.post('/import/retours/manuel', data);
+  return response.data;
+};
+
+export const importStockManuel = async (data) => {
+  const response = await api.post('/import/stock-simple/manuel', data);
+  return response.data;
+};
