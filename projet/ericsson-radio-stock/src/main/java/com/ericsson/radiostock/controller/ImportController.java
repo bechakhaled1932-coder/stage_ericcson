@@ -186,6 +186,117 @@ public class ImportController {
         }
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'RESPONSABLE_STOCK')")
+    @PostMapping("/retours/manuel")
+    public ResponseEntity<Map<String, Object>> importRetourManuel(@RequestBody RetourManuelRequest req) {
+        try {
+            List<Integer> carteIds = jdbcTemplate.query(
+                    "SELECT id FROM carte WHERE pn = ?", (rs, n) -> rs.getInt("id"), req.getPn());
+            Integer carteId = carteIds.isEmpty() ? null : carteIds.get(0);
+
+            boolean carteCreee = false;
+            if (carteId == null) {
+                jdbcTemplate.update("INSERT INTO carte (pn, designation) VALUES (?, ?)", req.getPn(), req.getPn());
+                carteId = jdbcTemplate.queryForObject("SELECT id FROM carte WHERE pn = ?", Integer.class, req.getPn());
+                carteCreee = true;
+            }
+
+            Integer siteId = null;
+            boolean siteNonTrouve = false;
+            if (req.getSiteOrigine() != null && !req.getSiteOrigine().isBlank()) {
+                List<Integer> siteIds = jdbcTemplate.query(
+                        "SELECT id FROM site WHERE nom = ?", (rs, n) -> rs.getInt("id"), req.getSiteOrigine());
+                if (!siteIds.isEmpty()) siteId = siteIds.get(0);
+                else siteNonTrouve = true;
+            }
+
+            String statut = Boolean.TRUE.equals(req.getFaulty()) ? "DEFECTUEUSE" : "EN_STOCK";
+
+            List<Integer> existing = jdbcTemplate.query(
+                    "SELECT id FROM carte_instance WHERE sn = ?", (rs, n) -> rs.getInt("id"), req.getSn());
+
+            Integer instanceId;
+            boolean instanceCreee;
+            if (!existing.isEmpty()) {
+                instanceId = existing.get(0);
+                jdbcTemplate.update(
+                        "UPDATE carte_instance SET depot_actuel_id = ?, site_actuel_id = NULL, statut = ?::statut_carte, version = version + 1, date_derniere_maj = now() WHERE id = ?",
+                        req.getDepotId(), statut, instanceId);
+                instanceCreee = false;
+            } else {
+                jdbcTemplate.update(
+                        "INSERT INTO carte_instance (sn, carte_id, depot_actuel_id, statut) VALUES (?, ?, ?, ?::statut_carte)",
+                        req.getSn(), carteId, req.getDepotId(), statut);
+                instanceId = jdbcTemplate.queryForObject("SELECT id FROM carte_instance WHERE sn = ?", Integer.class, req.getSn());
+                instanceCreee = true;
+            }
+
+            java.sql.Date dateMouvement = req.getDateRetour() != null && !req.getDateRetour().isBlank()
+                    ? java.sql.Date.valueOf(req.getDateRetour())
+                    : new java.sql.Date(System.currentTimeMillis());
+
+            jdbcTemplate.update(
+                    "INSERT INTO mouvement (carte_instance_id, type_mouvement, site_id, depot_destination_id, utilisateur_id, date_mouvement) " +
+                            "VALUES (?, 'RETOUR_REPARATION'::type_mouvement, ?, ?, ?, ?)",
+                    instanceId, siteId, req.getDepotId(), req.getUtilisateurId(), dateMouvement);
+
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("carteCreee", carteCreee);
+            result.put("instanceCreee", instanceCreee);
+            result.put("siteNonTrouve", siteNonTrouve);
+            return ResponseEntity.ok(result);
+
+        } catch (Exception e) {
+            Map<String, Object> error = new LinkedHashMap<>();
+            error.put("erreur", "Échec : " + e.getMessage());
+            return ResponseEntity.status(500).body(error);
+        }
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'RESPONSABLE_STOCK')")
+    @PostMapping("/stock-simple/manuel")
+    public ResponseEntity<Map<String, Object>> importStockManuel(@RequestBody StockManuelRequest req) {
+        try {
+            List<Integer> carteIds = jdbcTemplate.query(
+                    "SELECT id FROM carte WHERE pn = ?", (rs, n) -> rs.getInt("id"), req.getPn());
+            Integer carteId = carteIds.isEmpty() ? null : carteIds.get(0);
+
+            boolean carteCreee = false;
+            if (carteId == null) {
+                jdbcTemplate.update("INSERT INTO carte (pn, designation) VALUES (?, ?)", req.getPn(), req.getPn());
+                carteId = jdbcTemplate.queryForObject("SELECT id FROM carte WHERE pn = ?", Integer.class, req.getPn());
+                carteCreee = true;
+            }
+
+            int nbCreees;
+            if (req.getSn() != null && !req.getSn().isBlank()) {
+                jdbcTemplate.update(
+                        "INSERT INTO carte_instance (sn, carte_id, depot_actuel_id, statut) VALUES (?, ?, ?, 'EN_STOCK'::statut_carte)",
+                        req.getSn(), carteId, req.getDepotId());
+                nbCreees = 1;
+            } else {
+                int n = (req.getQuantite() != null && req.getQuantite() > 0) ? req.getQuantite() : 1;
+                for (int i = 1; i <= n; i++) {
+                    String sn = "AUTO-" + req.getPn() + "-" + System.currentTimeMillis() + "-" + i;
+                    jdbcTemplate.update(
+                            "INSERT INTO carte_instance (sn, carte_id, depot_actuel_id, statut) VALUES (?, ?, ?, 'EN_STOCK'::statut_carte)",
+                            sn, carteId, req.getDepotId());
+                }
+                nbCreees = n;
+            }
+
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("carteCreee", carteCreee);
+            result.put("instancesCreees", nbCreees);
+            return ResponseEntity.ok(result);
+
+        } catch (Exception e) {
+            Map<String, Object> error = new LinkedHashMap<>();
+            error.put("erreur", "Échec : " + e.getMessage());
+            return ResponseEntity.status(500).body(error);
+        }
+    }
+
     // ---------- Helpers ----------
 
     private Sheet getSheet(Workbook wb, String name) {
