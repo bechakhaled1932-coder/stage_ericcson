@@ -50,14 +50,13 @@ function Stock() {
       if (carteId === NOUVEAU_TYPE) {
         const nouvelleCarte = await createCarte({
           pn: nouveauPn,
-          designation: nouvelleDesignation,
+          designation: nouvelleDesignation || nouveauPn,
         });
         finalCarteId = nouvelleCarte.id;
       }
 
       const nb = parseInt(quantite) || 1;
 
-      // Si quantité = 1, on garde le SN tel quel. Sinon, on suffixe -1, -2, -3...
       for (let i = 1; i <= nb; i++) {
         const snFinal = nb === 1 ? sn : `${sn}-${i}`;
         await createCarteInstance({
@@ -84,7 +83,6 @@ function Stock() {
 
   if (loading) return <p style={{ color: 'var(--text-muted)' }}>Chargement...</p>;
 
-  // Regroupe les cartes par type + dépôt + statut, pour l'affichage
   const stockGroupe = carteInstances.reduce((acc, ci) => {
     const key = `${ci.carte?.id}-${ci.depotActuel?.id}-${ci.statut}`;
     if (!acc[key]) {
@@ -149,7 +147,7 @@ function Stock() {
               {cartes.map((c) => (
                 <option key={c.id} value={c.id}>{c.pn} — {c.designation}</option>
               ))}
-              <option value={NOUVEAU_TYPE}>+ Nouveau type de carte</option>
+              <option value={NOUVEAU_TYPE}>+ Taper un nouveau type manuellement</option>
             </select>
           </div>
 
@@ -167,12 +165,11 @@ function Stock() {
                 />
               </div>
               <div>
-                <label>Désignation</label>
+                <label>Désignation (optionnel)</label>
                 <input
                   type="text"
                   value={nouvelleDesignation}
                   onChange={(e) => setNouvelleDesignation(e.target.value)}
-                  required
                   style={{ minWidth: 200 }}
                   placeholder="Ex: Carte RADIO 5G Ericsson"
                 />
