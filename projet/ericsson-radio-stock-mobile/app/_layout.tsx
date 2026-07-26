@@ -15,7 +15,7 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="login" />
-          <Stack.Screen name="dashboard" />
+          <Stack.Screen name="(tabs)" />
         </Stack>
         <StatusBar style="auto" />
       </ThemeProvider>
