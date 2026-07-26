@@ -51,6 +51,9 @@ export default function PannesScreen() {
       <FlatList
         data={pannes}
         keyExtractor={(item) => item.id.toString()}
+        ListEmptyComponent={
+          <Text style={styles.empty}>Aucune panne déclarée pour le moment.</Text>
+        }
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={styles.cardHeader}>
@@ -76,6 +79,7 @@ const styles = StyleSheet.create({
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f8fafc' },
   title: { fontSize: 22, fontWeight: 'bold', marginBottom: 16 },
   error: { color: '#f2545b' },
+  empty: { color: '#64748b', textAlign: 'center', marginTop: 40 },
   card: {
     backgroundColor: 'white',
     borderRadius: 10,
