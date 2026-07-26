@@ -16,7 +16,7 @@ export default function LoginScreen() {
     try {
       const data = await login(loginValue, motDePasse);
       await loginUser(data.token, data.role);
-      router.replace('/dashboard');
+      router.replace('/(tabs)/dashboard');
     } catch (err) {
       setError('Login ou mot de passe incorrect');
     }
