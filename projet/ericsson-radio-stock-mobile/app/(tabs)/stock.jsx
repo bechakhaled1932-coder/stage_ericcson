@@ -77,7 +77,7 @@ export default function StockScreen() {
                 <Text style={styles.badgeText}>{item.statut}</Text>
               </View>
             </View>
-            <Text style={styles.designation}>{item.designation}</Text>
+            {item.designation && <Text style={styles.designation}>{item.designation}</Text>}
             <View style={styles.cardFooter}>
               <Text style={styles.depot}>{item.depot}</Text>
               <Text style={styles.quantite}>Qté : {item.quantite}</Text>
