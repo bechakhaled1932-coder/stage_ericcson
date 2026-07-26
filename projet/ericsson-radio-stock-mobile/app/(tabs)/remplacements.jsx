@@ -46,7 +46,7 @@ export default function RemplacementsScreen() {
         keyExtractor={(item) => item.id.toString()}
         ListEmptyComponent={
           <Text style={{ color: '#64748b', textAlign: 'center', marginTop: 40 }}>
-            Aucun remplacement déclaré pour le moment.
+            Aucun remplacement enregistré pour le moment.
           </Text>
         }
         renderItem={({ item }) => (
