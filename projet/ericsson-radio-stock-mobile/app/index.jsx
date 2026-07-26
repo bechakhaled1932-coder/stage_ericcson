@@ -10,7 +10,7 @@ export default function IndexScreen() {
   useEffect(() => {
     if (!loading) {
       if (isAuthenticated) {
-        router.replace('/dashboard');
+        router.replace('/(tabs)/dashboard');
       } else {
         router.replace('/login');
       }
