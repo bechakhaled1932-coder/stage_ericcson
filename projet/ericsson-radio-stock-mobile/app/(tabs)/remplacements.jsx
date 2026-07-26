@@ -44,6 +44,11 @@ export default function RemplacementsScreen() {
       <FlatList
         data={remplacements}
         keyExtractor={(item) => item.id.toString()}
+        ListEmptyComponent={
+          <Text style={{ color: '#64748b', textAlign: 'center', marginTop: 40 }}>
+            Aucun remplacement déclaré pour le moment.
+          </Text>
+        }
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={styles.row}>
