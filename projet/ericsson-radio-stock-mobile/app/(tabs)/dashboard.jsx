@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { PieChart, BarChart } from 'react-native-gifted-charts';
+import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
 import { getCarteInstancesForStats } from '../../services/statsService';
 
@@ -13,7 +14,8 @@ const STATUT_COLORS = {
 };
 
 export default function DashboardScreen() {
-  const { role } = useAuth();
+  const { role, logoutUser } = useAuth();
+  const router = useRouter();
   const [carteInstances, setCarteInstances] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -28,6 +30,11 @@ export default function DashboardScreen() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleLogout = async () => {
+    await logoutUser();
+    router.replace('/login');
   };
 
   if (loading) {
@@ -63,6 +70,10 @@ export default function DashboardScreen() {
     <ScrollView style={styles.container}>
       <Text style={styles.title}>Dashboard</Text>
       <Text style={styles.subtitle}>Connecté en tant que : {role}</Text>
+
+      <TouchableOpacity onPress={handleLogout} style={{ marginBottom: 16 }}>
+        <Text style={{ color: '#f2545b', fontWeight: '600' }}>Se déconnecter</Text>
+      </TouchableOpacity>
 
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Répartition par statut</Text>
