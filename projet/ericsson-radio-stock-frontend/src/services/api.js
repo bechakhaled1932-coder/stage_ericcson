@@ -12,15 +12,58 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Si le serveur répond 401 (token invalide/expiré), on déconnecte proprement
+let isRefreshing = false;
+let refreshSubscribers = [];
+
+function onRefreshed(newToken) {
+  refreshSubscribers.forEach((cb) => cb(newToken));
+  refreshSubscribers = [];
+}
+
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401 || error.response?.status === 403) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('role');
-      window.location.href = '/login';
+  async (error) => {
+    const originalRequest = error.config;
+
+    if ((error.response?.status === 401 || error.response?.status === 403) && !originalRequest._retry) {
+      originalRequest._retry = true;
+      const oldToken = localStorage.getItem('token');
+
+      if (!oldToken) {
+        window.location.href = '/login';
+        return Promise.reject(error);
+      }
+
+      if (!isRefreshing) {
+        isRefreshing = true;
+        try {
+          const response = await axios.post(
+            'http://localhost:8081/api/auth/refresh',
+            {},
+            { headers: { Authorization: `Bearer ${oldToken}` } }
+          );
+          const { token, role } = response.data;
+          localStorage.setItem('token', token);
+          localStorage.setItem('role', role);
+          isRefreshing = false;
+          onRefreshed(token);
+        } catch (refreshError) {
+          isRefreshing = false;
+          localStorage.removeItem('token');
+          localStorage.removeItem('role');
+          window.location.href = '/login';
+          return Promise.reject(refreshError);
+        }
+      }
+
+      return new Promise((resolve) => {
+        refreshSubscribers.push((newToken) => {
+          originalRequest.headers.Authorization = `Bearer ${newToken}`;
+          resolve(api(originalRequest));
+        });
+      });
     }
+
     return Promise.reject(error);
   }
 );

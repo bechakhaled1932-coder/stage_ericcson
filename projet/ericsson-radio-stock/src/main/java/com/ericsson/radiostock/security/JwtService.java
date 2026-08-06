@@ -14,7 +14,7 @@ public class JwtService {
 
     private final SecretKey secretKey;
 
-    private static final long EXPIRATION_MS = 1000L * 60 * 60 * 24*7; // une semaine
+    private static final long EXPIRATION_MS = 1000L * 60 ; // une semaine
 
     public JwtService(@Value("${jwt.secret}") String secret) {
         byte[] keyBytes = Base64.getDecoder().decode(secret);
@@ -55,6 +55,14 @@ public class JwtService {
             return true;
         } catch (Exception e) {
             return false;
+        }
+    }
+
+    public io.jsonwebtoken.Claims extractAllClaimsIgnoringExpiration(String token) {
+        try {
+            return Jwts.parser().verifyWith(secretKey).build().parseSignedClaims(token).getPayload();
+        } catch (io.jsonwebtoken.ExpiredJwtException e) {
+            return e.getClaims();
         }
     }
 }

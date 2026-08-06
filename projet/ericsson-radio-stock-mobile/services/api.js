@@ -16,15 +16,58 @@ api.interceptors.request.use(async (config) => {
   return config;
 });
 
-// Si le token est invalide/expiré (401 ou 403), on déconnecte proprement et on redirige
+let isRefreshing = false;
+let refreshSubscribers = [];
+
+function onRefreshed(newToken) {
+  refreshSubscribers.forEach((cb) => cb(newToken));
+  refreshSubscribers = [];
+}
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    if (error.response?.status === 401 || error.response?.status === 403) {
-      await AsyncStorage.removeItem('token');
-      await AsyncStorage.removeItem('role');
-      router.replace('/login');
+    const originalRequest = error.config;
+
+    if ((error.response?.status === 401 || error.response?.status === 403) && !originalRequest._retry) {
+      originalRequest._retry = true;
+      const oldToken = await AsyncStorage.getItem('token');
+
+      if (!oldToken) {
+        router.replace('/login');
+        return Promise.reject(error);
+      }
+
+      if (!isRefreshing) {
+        isRefreshing = true;
+        try {
+          const response = await axios.post(
+            `${API_URL}/auth/refresh`,
+            {},
+            { headers: { Authorization: `Bearer ${oldToken}` } }
+          );
+          const { token, role } = response.data;
+          await AsyncStorage.setItem('token', token);
+          await AsyncStorage.setItem('role', role);
+          isRefreshing = false;
+          onRefreshed(token);
+        } catch (refreshError) {
+          isRefreshing = false;
+          await AsyncStorage.removeItem('token');
+          await AsyncStorage.removeItem('role');
+          router.replace('/login');
+          return Promise.reject(refreshError);
+        }
+      }
+
+      return new Promise((resolve) => {
+        refreshSubscribers.push((newToken) => {
+          originalRequest.headers.Authorization = `Bearer ${newToken}`;
+          resolve(api(originalRequest));
+        });
+      });
     }
+
     return Promise.reject(error);
   }
 );

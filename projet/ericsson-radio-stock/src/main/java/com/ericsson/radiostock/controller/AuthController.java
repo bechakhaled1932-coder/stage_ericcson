@@ -62,4 +62,28 @@ public class AuthController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PostMapping("/refresh")
+    public ResponseEntity<?> refresh(@RequestHeader(value = "Authorization", required = false) String authHeader) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.status(401).body("Token manquant");
+        }
+        String token = authHeader.substring(7);
+        try {
+            var claims = jwtService.extractAllClaimsIgnoringExpiration(token);
+            String login = claims.getSubject();
+
+            var utilisateurOpt = utilisateurRepository.findByLogin(login);
+            if (utilisateurOpt.isEmpty() || !utilisateurOpt.get().getActif()) {
+                return ResponseEntity.status(401).body("Utilisateur introuvable ou inactif");
+            }
+
+            Utilisateur utilisateur = utilisateurOpt.get();
+            String newToken = jwtService.generateToken(utilisateur.getLogin(), utilisateur.getRole().name());
+            return ResponseEntity.ok(new LoginResponse(newToken, utilisateur.getRole().name()));
+
+        } catch (Exception e) {
+            return ResponseEntity.status(401).body("Token invalide");
+        }
+    }
+
 }
