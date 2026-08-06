@@ -1,7 +1,7 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router } from 'expo-router';
 
-// Remplace par l'adresse IP locale de ton PC (pas localhost, un téléphone ne peut pas y accéder)
 const API_URL = 'http://192.168.1.25:8081/api';
 
 const api = axios.create({
@@ -15,5 +15,18 @@ api.interceptors.request.use(async (config) => {
   }
   return config;
 });
+
+// Si le token est invalide/expiré (401 ou 403), on déconnecte proprement et on redirige
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    if (error.response?.status === 401 || error.response?.status === 403) {
+      await AsyncStorage.removeItem('token');
+      await AsyncStorage.removeItem('role');
+      router.replace('/login');
+    }
+    return Promise.reject(error);
+  }
+);
 
 export default api;

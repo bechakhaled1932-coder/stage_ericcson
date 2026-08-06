@@ -14,7 +14,7 @@ public class JwtService {
 
     private final SecretKey secretKey;
 
-    private static final long EXPIRATION_MS = 1000 * 60 * 60 * 10; // 10 heures
+    private static final long EXPIRATION_MS = 1000L * 60 * 60 * 24*7; // une semaine
 
     public JwtService(@Value("${jwt.secret}") String secret) {
         byte[] keyBytes = Base64.getDecoder().decode(secret);
