@@ -50,7 +50,7 @@ function Dashboard() {
   return (
     <div>
       <div className="page-header">
-        <p className="login-eyebrow">Vue d'ensemble</p>
+        {/*<p className="login-eyebrow">Vue d'ensemble</p>*/}
         <h1>Dashboard</h1>
         <p style={{ color: 'var(--text-muted)', marginTop: 4 }}>
           Connecté en tant que <strong style={{ color: 'var(--text)' }}>{role}</strong>
