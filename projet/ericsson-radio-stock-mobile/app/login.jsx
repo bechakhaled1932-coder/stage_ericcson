@@ -12,15 +12,17 @@ export default function LoginScreen() {
   const router = useRouter();
 
   const handleSubmit = async () => {
-    setError('');
-    try {
-      const data = await login(loginValue, motDePasse);
-      await loginUser(data.token, data.role);
-      router.replace('/(tabs)/dashboard');
-    } catch (err) {
-      setError('Login ou mot de passe incorrect');
-    }
-  };
+  setError('');
+  try {
+    const data = await login(loginValue, motDePasse);
+    console.log('LOGIN RESPONSE:', JSON.stringify(data));
+    await loginUser(data.token, data.role);
+    router.replace('/(tabs)/dashboard');
+  } catch (err) {
+    console.log('LOGIN ERROR:', err.message, err.response?.data);
+    setError('Login ou mot de passe incorrect');
+  }
+};
 
   return (
     <View style={styles.container}>

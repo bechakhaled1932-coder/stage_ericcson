@@ -2,7 +2,7 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 
-const API_URL = 'http://192.168.1.25:8081/api';
+const API_URL = 'http://10.140.2.51:8081/api';
 
 const api = axios.create({
   baseURL: API_URL,
