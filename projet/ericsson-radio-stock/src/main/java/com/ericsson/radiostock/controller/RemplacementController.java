@@ -1,12 +1,18 @@
 package com.ericsson.radiostock.controller;
 
+import com.ericsson.radiostock.dto.RemplacementRequest;
 import com.ericsson.radiostock.model.Remplacement;
+import com.ericsson.radiostock.model.Site;
 import com.ericsson.radiostock.repository.RemplacementRepository;
 import com.ericsson.radiostock.repository.CarteInstanceRepository;
+import com.ericsson.radiostock.repository.PanneRepository;
+import com.ericsson.radiostock.repository.SiteRepository;
+import com.ericsson.radiostock.repository.UtilisateurRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -15,11 +21,20 @@ public class RemplacementController {
 
     private final RemplacementRepository remplacementRepository;
     private final CarteInstanceRepository carteInstanceRepository;
+    private final PanneRepository panneRepository;
+    private final SiteRepository siteRepository;
+    private final UtilisateurRepository utilisateurRepository;
 
     public RemplacementController(RemplacementRepository remplacementRepository,
-                                  CarteInstanceRepository carteInstanceRepository) {
+                                  CarteInstanceRepository carteInstanceRepository,
+                                  PanneRepository panneRepository,
+                                  SiteRepository siteRepository,
+                                  UtilisateurRepository utilisateurRepository) {
         this.remplacementRepository = remplacementRepository;
         this.carteInstanceRepository = carteInstanceRepository;
+        this.panneRepository = panneRepository;
+        this.siteRepository = siteRepository;
+        this.utilisateurRepository = utilisateurRepository;
     }
 
     @GetMapping
@@ -36,15 +51,41 @@ public class RemplacementController {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIEN_TERRAIN')")
     @PostMapping
-    public ResponseEntity<Remplacement> createRemplacement(@RequestBody Remplacement remplacement) {
-        if (remplacement.getAncienneCarteInstance() != null && remplacement.getAncienneCarteInstance().getId() != null) {
-            carteInstanceRepository.findById(remplacement.getAncienneCarteInstance().getId())
+    public ResponseEntity<?> createRemplacement(@RequestBody RemplacementRequest request) {
+        Remplacement remplacement = new Remplacement();
+
+        if (request.getPanne() != null && request.getPanne().getId() != null) {
+            panneRepository.findById(request.getPanne().getId())
+                    .ifPresent(remplacement::setPanne);
+        }
+        if (request.getAncienneCarteInstance() != null && request.getAncienneCarteInstance().getId() != null) {
+            carteInstanceRepository.findById(request.getAncienneCarteInstance().getId())
                     .ifPresent(remplacement::setAncienneCarteInstance);
         }
-        if (remplacement.getNouvelleCarteInstance() != null && remplacement.getNouvelleCarteInstance().getId() != null) {
-            carteInstanceRepository.findById(remplacement.getNouvelleCarteInstance().getId())
+        if (request.getNouvelleCarteInstance() != null && request.getNouvelleCarteInstance().getId() != null) {
+            carteInstanceRepository.findById(request.getNouvelleCarteInstance().getId())
                     .ifPresent(remplacement::setNouvelleCarteInstance);
         }
+        if (request.getTechnicien() != null && request.getTechnicien().getId() != null) {
+            utilisateurRepository.findById(request.getTechnicien().getId())
+                    .ifPresent(remplacement::setTechnicien);
+        }
+
+        if (request.getSiteNom() == null || request.getSiteNom().isBlank()) {
+            return ResponseEntity.badRequest().body("Le nom du site est requis");
+        }
+        String nomSite = request.getSiteNom().trim();
+        Site site = siteRepository.findByNom(nomSite)
+                .orElseGet(() -> {
+                    Site nouveauSite = new Site();
+                    nouveauSite.setNom(nomSite);
+                    return siteRepository.save(nouveauSite);
+                });
+        remplacement.setSite(site);
+
+        remplacement.setCommentaire(request.getCommentaire());
+        remplacement.setDateRemplacement(LocalDateTime.now());
+
         Remplacement saved = remplacementRepository.save(remplacement);
         return ResponseEntity.status(201).body(saved);
     }

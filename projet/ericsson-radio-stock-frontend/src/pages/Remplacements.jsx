@@ -15,9 +15,9 @@ function Remplacements() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const [panneId, setPanneId] = useState('');
+  const [panneInput, setPanneInput] = useState('');
   const [nouvelleCarteId, setNouvelleCarteId] = useState('');
-  const [siteId, setSiteId] = useState('');
+  const [siteInput, setSiteInput] = useState('');
   const [commentaire, setCommentaire] = useState('');
 
   useEffect(() => {
@@ -41,21 +41,37 @@ function Remplacements() {
     }
   };
 
-  const panneSelectionnee = pannes.find((p) => p.id === parseInt(panneId));
+  const pannesDisponibles = pannes.filter((p) => p.statut !== 'RESOLUE');
+  const cartesDisponibles = carteInstances.filter((ci) => ci.statut === 'EN_STOCK');
+
+  const panneSelectionnee = pannesDisponibles.find(
+    (p) => p.carteInstance?.sn?.toLowerCase() === panneInput.trim().toLowerCase()
+  );
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!panneSelectionnee) {
+      setError('Panne introuvable : vérifiez le SN saisi');
+      return;
+    }
+    if (!siteInput.trim()) {
+      setError('Veuillez saisir un nom de site');
+      return;
+    }
+
     setSubmitting(true);
+    setError('');
     try {
       await createRemplacement({
-        panne: { id: parseInt(panneId) },
+        panne: { id: panneSelectionnee.id },
         ancienneCarteInstance: { id: panneSelectionnee.carteInstance.id },
         nouvelleCarteInstance: { id: parseInt(nouvelleCarteId) },
-        site: { id: parseInt(siteId) },
+        siteNom: siteInput.trim(),
         technicien: { id: currentUser.id },
         commentaire: commentaire,
       });
-      setPanneId(''); setNouvelleCarteId(''); setSiteId(''); setCommentaire('');
+      setPanneInput(''); setNouvelleCarteId(''); setSiteInput(''); setCommentaire('');
       await fetchData();
     } catch (err) {
       setError('Erreur lors de la création du remplacement');
@@ -65,9 +81,6 @@ function Remplacements() {
   };
 
   if (loading) return <p style={{ color: 'var(--text-muted)' }}>Chargement...</p>;
-
-  const pannesDisponibles = pannes.filter((p) => p.statut !== 'RESOLUE');
-  const cartesDisponibles = carteInstances.filter((ci) => ci.statut === 'EN_STOCK');
 
   return (
     <div>
@@ -80,11 +93,23 @@ function Remplacements() {
         <h3>Enregistrer un remplacement</h3>
         <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
           <div>
-            <label>Panne concernée</label>
-            <select value={panneId} onChange={(e) => setPanneId(e.target.value)} required style={{ minWidth: 220 }}>
-              <option value="">-- Sélectionner --</option>
-              {pannesDisponibles.map((p) => <option key={p.id} value={p.id}>{p.carteInstance?.sn} — {p.cause}</option>)}
-            </select>
+            <label>Panne concernée (SN carte)</label>
+            <input
+              type="text"
+              list="pannes-datalist"
+              value={panneInput}
+              onChange={(e) => setPanneInput(e.target.value)}
+              placeholder="Saisir le SN de la carte en panne"
+              required
+              style={{ minWidth: 220 }}
+            />
+            <datalist id="pannes-datalist">
+              {pannesDisponibles.map((p) => (
+                <option key={p.id} value={p.carteInstance?.sn}>
+                  {p.carteInstance?.sn} — {p.cause}
+                </option>
+              ))}
+            </datalist>
           </div>
           <div>
             <label>Nouvelle carte</label>
@@ -95,10 +120,18 @@ function Remplacements() {
           </div>
           <div>
             <label>Site</label>
-            <select value={siteId} onChange={(e) => setSiteId(e.target.value)} required style={{ minWidth: 180 }}>
-              <option value="">-- Sélectionner --</option>
-              {sites.map((s) => <option key={s.id} value={s.id}>{s.nom}</option>)}
-            </select>
+            <input
+              type="text"
+              list="sites-datalist"
+              value={siteInput}
+              onChange={(e) => setSiteInput(e.target.value)}
+              placeholder="Saisir le nom du site"
+              required
+              style={{ minWidth: 180 }}
+            />
+            <datalist id="sites-datalist">
+              {sites.map((s) => <option key={s.id} value={s.nom} />)}
+            </datalist>
           </div>
           <div>
             <label>Commentaire</label>
