@@ -1,10 +1,12 @@
 package com.ericsson.radiostock.controller;
 
 import com.ericsson.radiostock.model.Panne;
+import com.ericsson.radiostock.model.StatutCarte;
 import com.ericsson.radiostock.repository.PanneRepository;
 import com.ericsson.radiostock.repository.CarteInstanceRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,7 +14,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/pannes")
 public class PanneController {
-
     private final PanneRepository panneRepository;
     private final CarteInstanceRepository carteInstanceRepository;
 
@@ -34,18 +35,29 @@ public class PanneController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN' )")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN')")
     @PostMapping
+    @Transactional
     public ResponseEntity<Panne> createPanne(@RequestBody Panne panne) {
-        if (panne.getCarteInstance() != null && panne.getCarteInstance().getId() != null) {
-            carteInstanceRepository.findById(panne.getCarteInstance().getId())
-                    .ifPresent(panne::setCarteInstance);
+        if (panne.getCarteInstance() == null || panne.getCarteInstance().getId() == null) {
+            return ResponseEntity.badRequest().build();
         }
+
+        var carteOpt = carteInstanceRepository.findById(panne.getCarteInstance().getId());
+        if (carteOpt.isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        var instance = carteOpt.get();
+        panne.setCarteInstance(instance);
+        instance.setStatut(StatutCarte.DEFECTUEUSE);
+        carteInstanceRepository.save(instance);
+
         Panne saved = panneRepository.save(panne);
         return ResponseEntity.status(201).body(saved);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN' )")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN')")
     @PutMapping("/{id}")
     public ResponseEntity<Panne> updatePanne(@PathVariable Integer id, @RequestBody Panne updated) {
         return panneRepository.findById(id)
