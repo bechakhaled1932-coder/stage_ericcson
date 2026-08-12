@@ -18,6 +18,8 @@ function Stock() {
   const [nouveauPn, setNouveauPn] = useState('');
   const [nouvelleDesignation, setNouvelleDesignation] = useState('');
 
+  const [searchTerm, setSearchTerm] = useState('');
+
   const NOUVEAU_TYPE = 'NOUVEAU';
 
   useEffect(() => {
@@ -100,6 +102,15 @@ function Stock() {
     return acc;
   }, {});
   const stockGroupeArray = Object.values(stockGroupe);
+
+  const stockFiltre = stockGroupeArray.filter((g) => {
+    const term = searchTerm.toLowerCase();
+    return (
+      g.pn?.toLowerCase().includes(term) ||
+      g.designation?.toLowerCase().includes(term) ||
+      g.depot?.toLowerCase().includes(term)
+    );
+  });
 
   return (
     <div>
@@ -203,6 +214,15 @@ function Stock() {
       </div>
 
       <div className="card">
+        <div style={{ marginBottom: 16 }}>
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Rechercher par PN, désignation ou dépôt..."
+            style={{ width: '100%', maxWidth: 320 }}
+          />
+        </div>
         <table>
           <thead>
             <tr>
@@ -214,7 +234,7 @@ function Stock() {
             </tr>
           </thead>
           <tbody>
-            {stockGroupeArray.map((g, index) => (
+            {stockFiltre.map((g, index) => (
               <tr key={index}>
                 <td className="mono">{g.pn}</td>
                 <td>{g.designation}</td>
@@ -225,6 +245,11 @@ function Stock() {
             ))}
           </tbody>
         </table>
+        {stockFiltre.length === 0 && (
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginTop: 12 }}>
+            Aucun résultat pour cette recherche.
+          </p>
+        )}
       </div>
     </div>
   );
