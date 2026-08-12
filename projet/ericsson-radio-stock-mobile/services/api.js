@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 // Passe à false pour revenir en détection auto via hostUri (wifi sans restriction, ex: chez toi)
 const USE_TUNNEL = true;
 // Met à jour cette URL à chaque redémarrage de `cloudflared tunnel --url http://localhost:8081`
-const TUNNEL_URL = 'https://sounds-superior-theory-par.trycloudflare.com/api';
+const TUNNEL_URL = 'https://wages-zshops-medium-mic.trycloudflare.com/api';
 
 function getApiUrl() {
   if (USE_TUNNEL) {
