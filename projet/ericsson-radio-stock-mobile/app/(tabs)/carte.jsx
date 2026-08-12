@@ -85,9 +85,9 @@ export default function CarteScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   map: { flex: 1 },
-  refreshButton: {
+  refreshButton: {  
     position: 'absolute',
-    top: 16,
+    bottom: 16,
     right: 16,
     backgroundColor: '#ffb020',
     width: 40,

@@ -174,7 +174,7 @@ export default function RemplacementsScreen() {
             {item.commentaire && <Text style={styles.commentaire}>{item.commentaire}</Text>}
           </View>
         )}
-        contentContainerStyle={{ paddingBottom: 90 }}
+        contentContainerStyle={{ paddingBottom: 90 , flexGrow: 1 }}
       />
 
       <TouchableOpacity

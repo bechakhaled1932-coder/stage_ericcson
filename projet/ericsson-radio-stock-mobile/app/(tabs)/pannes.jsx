@@ -115,7 +115,7 @@ export default function PannesScreen() {
             </Text>
           </View>
         )}
-        contentContainerStyle={{ paddingBottom: 90 }}
+        contentContainerStyle={{ paddingBottom: 90  , flexGrow: 1 }}
       />
 
       <TouchableOpacity style={styles.fab} onPress={() => setModalVisible(true)}>
