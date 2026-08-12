@@ -3,7 +3,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 
+// Passe à false pour revenir en détection auto via hostUri (wifi sans restriction, ex: chez toi)
+const USE_TUNNEL = true;
+// Met à jour cette URL à chaque redémarrage de `cloudflared tunnel --url http://localhost:8081`
+const TUNNEL_URL = 'https://sounds-superior-theory-par.trycloudflare.com/api';
+
 function getApiUrl() {
+  if (USE_TUNNEL) {
+    return TUNNEL_URL;
+  }
+
   const hostUri = Constants.expoConfig?.hostUri;
   if (hostUri) {
     const host = hostUri.split(':')[0];
@@ -13,7 +22,7 @@ function getApiUrl() {
 }
 
 const API_URL = getApiUrl();
-
+console.log('API_URL UTILISÉE:', API_URL); // Affiche l'URL de l'API utilisée dans la console
 const api = axios.create({
   baseURL: API_URL,
 });
