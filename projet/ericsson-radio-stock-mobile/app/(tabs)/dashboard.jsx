@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, RefreshControl } from 'react-native';
 import { PieChart, BarChart } from 'react-native-gifted-charts';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
@@ -18,6 +18,7 @@ export default function DashboardScreen() {
   const router = useRouter();
   const [carteInstances, setCarteInstances] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
@@ -32,6 +33,12 @@ export default function DashboardScreen() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await fetchData();
+    setRefreshing(false);
   };
 
   const handleLogout = async () => {
@@ -69,7 +76,12 @@ export default function DashboardScreen() {
   }));
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#ffb020']} tintColor="#ffb020" />
+      }
+    >
       <Text style={styles.title}>Dashboard</Text>
       <Text style={styles.subtitle}>Connecté en tant que : {role}</Text>
 

@@ -10,6 +10,7 @@ import {
   Modal,
   ScrollView,
   Alert,
+  RefreshControl,
 } from 'react-native';
 import { getRemplacements, createRemplacement } from '../../services/remplacementService';
 import { getPannes } from '../../services/panneService';
@@ -26,6 +27,7 @@ export default function RemplacementsScreen() {
   const [sites, setSites] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -63,6 +65,12 @@ export default function RemplacementsScreen() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await fetchData();
+    setRefreshing(false);
   };
 
   const pannesDisponibles = pannes.filter((p) => p.statut !== 'RESOLUE');
@@ -151,6 +159,9 @@ export default function RemplacementsScreen() {
       <FlatList
         data={remplacements}
         keyExtractor={(item) => item.id.toString()}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#ffb020']} tintColor="#ffb020" />
+        }
         ListEmptyComponent={<Text style={styles.empty}>Aucun remplacement enregistré pour le moment.</Text>}
         renderItem={({ item }) => (
           <View style={styles.card}>

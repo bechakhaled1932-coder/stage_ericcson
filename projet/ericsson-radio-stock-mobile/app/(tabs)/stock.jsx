@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, FlatList, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
 import { getCarteInstances } from '../../services/stockService';
 import { useAuth } from '../../context/AuthContext';
 
@@ -15,6 +15,7 @@ export default function StockScreen() {
   const { isAuthenticated, loading: authLoading } = useAuth();
   const [carteInstances, setCarteInstances] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -32,6 +33,12 @@ export default function StockScreen() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await fetchData();
+    setRefreshing(false);
   };
 
   const stockGroupe = carteInstances.reduce((acc, ci) => {
@@ -72,6 +79,9 @@ export default function StockScreen() {
       <FlatList
         data={stockArray}
         keyExtractor={(item, index) => index.toString()}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#ffb020']} tintColor="#ffb020" />
+        }
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={styles.cardHeader}>

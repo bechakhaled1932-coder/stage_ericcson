@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, TextInput, Modal } from 'react-native';
+import { View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, TextInput, Modal, RefreshControl } from 'react-native';
 import { getPannes, createPanne } from '../../services/panneService';
 import { getCarteInstances } from '../../services/stockService';
 import { getCurrentUser } from '../../services/authService';
@@ -18,6 +18,7 @@ export default function PannesScreen() {
   const [carteInstances, setCarteInstances] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -47,6 +48,12 @@ export default function PannesScreen() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await fetchData();
+    setRefreshing(false);
   };
 
   const handleSubmit = async () => {
@@ -90,6 +97,9 @@ export default function PannesScreen() {
       <FlatList
         data={pannes}
         keyExtractor={(item) => item.id.toString()}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#ffb020']} tintColor="#ffb020" />
+        }
         ListEmptyComponent={<Text style={styles.empty}>Aucune panne déclarée pour le moment.</Text>}
         renderItem={({ item }) => (
           <View style={styles.card}>
