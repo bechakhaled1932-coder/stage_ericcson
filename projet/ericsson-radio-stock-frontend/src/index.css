@@ -209,6 +209,18 @@ td.mono, .sn {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.content {
+  flex: 1;
+  padding: 32px 40px;
+  background: var(--bg);
+  margin-left: 230px; /* compense la largeur de la sidebar maintenant fixe */
 }
 
 .sidebar-brand {
