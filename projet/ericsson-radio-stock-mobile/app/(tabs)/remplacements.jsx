@@ -144,16 +144,6 @@ export default function RemplacementsScreen() {
         <Text style={styles.title}>Remplacements</Text>
       </View>
 
-      <TouchableOpacity
-        style={styles.addButtonCentered}
-        onPress={() => {
-          resetForm();
-          setModalVisible(true);
-        }}
-      >
-        <Text style={styles.addButtonText}>+ Déclarer</Text>
-      </TouchableOpacity>
-
       {error && !modalVisible && <Text style={styles.error}>{error}</Text>}
 
       <FlatList
@@ -184,8 +174,18 @@ export default function RemplacementsScreen() {
             {item.commentaire && <Text style={styles.commentaire}>{item.commentaire}</Text>}
           </View>
         )}
-        contentContainerStyle={{ paddingBottom: 20 }}
+        contentContainerStyle={{ paddingBottom: 90 }}
       />
+
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() => {
+          resetForm();
+          setModalVisible(true);
+        }}
+      >
+        <Text style={styles.fabText}>+ Déclarer</Text>
+      </TouchableOpacity>
 
       <Modal
         visible={modalVisible}
@@ -324,15 +324,6 @@ const styles = StyleSheet.create({
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f8fafc' },
   headerRow: { marginBottom: 12 },
   title: { fontSize: 22, fontWeight: 'bold' },
-  addButtonCentered: {
-    backgroundColor: '#ffb020',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 8,
-    alignSelf: 'center',
-    marginBottom: 16,
-  },
-  addButtonText: { color: '#1a1204', fontWeight: '600', fontSize: 13 },
   error: { color: '#f2545b', marginBottom: 10 },
   empty: { color: '#64748b', textAlign: 'center', marginTop: 40 },
   card: { backgroundColor: 'white', borderRadius: 10, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: '#e2e8f0' },
@@ -340,6 +331,22 @@ const styles = StyleSheet.create({
   label: { color: '#64748b', fontSize: 13 },
   value: { fontWeight: '600', fontSize: 13 },
   commentaire: { color: '#334155', fontSize: 12, marginTop: 8, fontStyle: 'italic' },
+
+  fab: {
+    position: 'absolute',
+    bottom: 24,
+    alignSelf: 'center',
+    backgroundColor: '#ffb020',
+    paddingHorizontal: 24,
+    paddingVertical: 14,
+    borderRadius: 30,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+  fabText: { color: '#1a1204', fontWeight: '700', fontSize: 14 },
 
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   modalContent: { backgroundColor: 'white', borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 20, maxHeight: '85%' },
