@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker } from 'react-native-maps';
 import { getDepots } from '../../services/depotService';
 import { getCarteInstances } from '../../services/stockService';
@@ -10,6 +11,7 @@ export default function CarteScreen() {
   const [depots, setDepots] = useState([]);
   const [carteInstances, setCarteInstances] = useState([]);
   const [depotSelectionne, setDepotSelectionne] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
@@ -24,12 +26,18 @@ export default function CarteScreen() {
     setCarteInstances(instancesData);
   };
 
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await fetchData();
+    setRefreshing(false);
+  };
+
   const inventaireDuDepot = (depotId) => {
     return carteInstances.filter((ci) => ci.depotActuel?.id === depotId);
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <MapView
         style={styles.map}
         initialRegion={{ latitude: 34.0, longitude: 9.5, latitudeDelta: 5, longitudeDelta: 5 }}
@@ -45,6 +53,14 @@ export default function CarteScreen() {
             />
           ))}
       </MapView>
+
+      <TouchableOpacity style={styles.refreshButton} onPress={onRefresh} disabled={refreshing}>
+        {refreshing ? (
+          <ActivityIndicator size="small" color="#1a1204" />
+        ) : (
+          <Text style={styles.refreshIcon}>↻</Text>
+        )}
+      </TouchableOpacity>
 
       {depotSelectionne && (
         <View style={styles.panel}>
@@ -63,13 +79,29 @@ export default function CarteScreen() {
           </ScrollView>
         </View>
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
   map: { flex: 1 },
+  refreshButton: {
+    position: 'absolute',
+    bottom: 16,
+    right: 16,
+    backgroundColor: '#ffb020',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  refreshIcon: { fontSize: 18, color: '#1a1204', fontWeight: '700' },
   panel: {
     position: 'absolute',
     bottom: 0,
