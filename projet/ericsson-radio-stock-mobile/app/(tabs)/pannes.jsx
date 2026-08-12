@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, TextInput, Modal, RefreshControl } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { getPannes, createPanne } from '../../services/panneService';
 import { getCarteInstances } from '../../services/stockService';
 import { getCurrentUser } from '../../services/authService';
@@ -87,7 +88,7 @@ export default function PannesScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <Text style={styles.title}>Gestion des Pannes</Text>
       </View>
@@ -115,7 +116,7 @@ export default function PannesScreen() {
             </Text>
           </View>
         )}
-        contentContainerStyle={{ paddingBottom: 90  , flexGrow: 1 }}
+        contentContainerStyle={{ paddingBottom: 90, flexGrow: 1 }}
       />
 
       <TouchableOpacity style={styles.fab} onPress={() => setModalVisible(true)}>
@@ -170,14 +171,14 @@ export default function PannesScreen() {
           </View>
         </View>
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, backgroundColor: '#f8fafc' },
+  container: { flex: 1, paddingHorizontal: 16, backgroundColor: '#f8fafc' },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f8fafc' },
-  header: { marginTop: 20 , marginBottom: 16 },
+  header: { marginTop: 12, marginBottom: 16 },
   title: { fontSize: 22, fontWeight: 'bold' },
   error: { color: '#f2545b', marginBottom: 10 },
   empty: { color: '#64748b', textAlign: 'center', marginTop: 40 },
