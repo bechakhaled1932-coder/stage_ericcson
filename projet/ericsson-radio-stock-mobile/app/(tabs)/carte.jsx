@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker } from 'react-native-maps';
 import { getDepots } from '../../services/depotService';
 import { getCarteInstances } from '../../services/stockService';
@@ -36,7 +37,7 @@ export default function CarteScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <MapView
         style={styles.map}
         initialRegion={{ latitude: 34.0, longitude: 9.5, latitudeDelta: 5, longitudeDelta: 5 }}
@@ -78,14 +79,14 @@ export default function CarteScreen() {
           </ScrollView>
         </View>
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
   map: { flex: 1 },
-  refreshButton: {  
+  refreshButton: {
     position: 'absolute',
     bottom: 16,
     right: 16,

@@ -12,6 +12,7 @@ import {
   Alert,
   RefreshControl,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { getRemplacements, createRemplacement } from '../../services/remplacementService';
 import { getPannes } from '../../services/panneService';
 import { getCarteInstances } from '../../services/stockService';
@@ -139,7 +140,7 @@ export default function RemplacementsScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.headerRow}>
         <Text style={styles.title}>Remplacements</Text>
       </View>
@@ -174,7 +175,7 @@ export default function RemplacementsScreen() {
             {item.commentaire && <Text style={styles.commentaire}>{item.commentaire}</Text>}
           </View>
         )}
-        contentContainerStyle={{ paddingBottom: 90 , flexGrow: 1 }}
+        contentContainerStyle={{ paddingBottom: 90, flexGrow: 1 }}
       />
 
       <TouchableOpacity
@@ -315,14 +316,14 @@ export default function RemplacementsScreen() {
           </View>
         </View>
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, backgroundColor: '#f8fafc' },
+  container: { flex: 1, paddingHorizontal: 16, backgroundColor: '#f8fafc' },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f8fafc' },
-  headerRow: { marginBottom: 12 },
+  headerRow: { marginTop: 12, marginBottom: 12 },
   title: { fontSize: 22, fontWeight: 'bold' },
   error: { color: '#f2545b', marginBottom: 10 },
   empty: { color: '#64748b', textAlign: 'center', marginTop: 40 },
