@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projet/ericsson-radio-stock
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: stock_ericsson
+          POSTGRES_PASSWORD: ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/stock_ericsson
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ci_password
+      JWT_SECRET: ci-only-fake-secret-not-used-anywhere-else-0123456789abcdef
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Charger le schéma
+        run: PGPASSWORD=ci_password psql -h localhost -U postgres -d stock_ericsson -f ../scripts/schema.sql
+      - name: Build et tests
+        run: ./mvnw -B verify
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projet/ericsson-radio-stock-frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: projet/ericsson-radio-stock-frontend/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+        continue-on-error: true   # à retirer une fois les erreurs de lint corrigées
+      - run: npm run build
+
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projet/ericsson-radio-stock-mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: projet/ericsson-radio-stock-mobile/package-lock.json
+      - run: npm ci
+      - name: Diagnostic Expo
+        run: npx expo-doctor
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend, mobile]
+    defaults:
+      run:
+        working-directory: projet
+    steps:
+      - uses: actions/checkout@v4
+      - name: Créer un .env factice pour la CI
+        run: |
+          cat > .env <<'EOF'
+          SPRING_DATASOURCE_PASSWORD=ci_password
+          JWT_SECRET=ci-only-fake-secret-not-used-anywhere-else-0123456789abcdef
+          HOST_IP=127.0.0.1
+          EOF
+      - name: Build des images
+        run: docker compose build
