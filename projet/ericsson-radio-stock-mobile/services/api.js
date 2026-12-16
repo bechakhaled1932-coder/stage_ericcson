@@ -3,22 +3,29 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 
-// Passe à false pour revenir en détection auto via hostUri (wifi sans restriction, ex: chez toi)
-const USE_TUNNEL = true;
-// Met à jour cette URL à chaque redémarrage de `cloudflared tunnel --url http://localhost:8081`
+// Passe à true pour utiliser un tunnel cloudflared (réseau avec restrictions)
+// À lancer avec : cloudflared tunnel --url http://localhost:3000
+const USE_TUNNEL = false;
 const TUNNEL_URL = 'https://wages-zshops-medium-mic.trycloudflare.com/api';
 
 function getApiUrl() {
+  // 1. URL fournie par l'environnement (Docker / CI)
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    return process.env.EXPO_PUBLIC_API_URL;
+  }
+
+  // 2. Tunnel
   if (USE_TUNNEL) {
     return TUNNEL_URL;
   }
 
+  // 3. Détection auto via l'IP du PC qui sert Metro, API derrière Nginx (3000)
   const hostUri = Constants.expoConfig?.hostUri;
   if (hostUri) {
     const host = hostUri.split(':')[0];
-    return `http://${host}:8081/api`;
+    return `http://${host}:3000/api`;
   }
-  return 'http://localhost:8081/api';
+  return 'http://localhost:3000/api';
 }
 
 const API_URL = getApiUrl();
