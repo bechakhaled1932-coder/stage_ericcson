@@ -2,7 +2,10 @@ name: CI
 
 on:
   push:
+    branches: [master]
   pull_request:
+    branches: [master]
+  workflow_dispatch:
 
 jobs:
   backend:
@@ -27,7 +30,7 @@ jobs:
       SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/stock_ericsson
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: ci_password
-      JWT_SECRET: ci-only-fake-secret-not-used-anywhere-else-0123456789abcdef
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -86,7 +89,7 @@ jobs:
         run: |
           cat > .env <<'EOF'
           SPRING_DATASOURCE_PASSWORD=ci_password
-          JWT_SECRET=ci-only-fake-secret-not-used-anywhere-else-0123456789abcdef
+          JWT_SECRET=Y2ktb25seS1mYWtlLXNlY3JldC1mb3ItZG9ja2VyLWJ1aWxkLW9ubHktMDEyMzQ1Njc4OQ==
           HOST_IP=127.0.0.1
           EOF
       - name: Build des images
