@@ -88,7 +88,7 @@ jobs:
         run: |
           cat > .env <<'EOF'
           SPRING_DATASOURCE_PASSWORD=ci_password
-          JWT_SECRET=Y2ktb25seS1mYWtlLXNlY3JldC1mb3ItZG9ja2VyLWJ1aWxkLW9ubHktMDEyMzQ1Njc4OQ==
+          JWT_SECRET=${{ secrets.JWT_SECRET }}
           HOST_IP=127.0.0.1
           EOF
       - name: Build des images
@@ -96,7 +96,7 @@ jobs:
   publish:
     # Publie uniquement après fusion sur master (jamais depuis une PR)
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: [docker]
+    needs: [docker, gitleaks]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -129,3 +129,12 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0       # tout l'historique, pas seulement le dernier commit
+      - name: Recherche de secrets (Gitleaks)
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest detect --source=/repo --redact -v

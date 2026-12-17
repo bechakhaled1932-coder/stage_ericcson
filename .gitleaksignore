@@ -1,0 +1,7 @@
+# Ancien secret JWT écrit en clair dans application.properties (juillet 2026).
+# Traité : secret changé (rotation), la valeur ayant fuité n'est plus valide.
+5ac328722aed5a6eb56feffff07a8b5047a51fdb:projet/ericsson-radio-stock/src/main/resources/application.properties:generic-api-key:17
+d115e997b2e2212ca6fd4ba1086f9f10f96c1d64:projet/ericsson-radio-stock/src/main/resources/application.properties:generic-api-key:17
+db62d722b23e0ef4d90109b7df3dade812916894:projet/ericsson-radio-stock/src/main/resources/application.properties:generic-api-key:17
+# Valeur factice utilisée par la CI (job docker), remplacée depuis par un secret GitHub.
+ed7449df171f9be5a21456a0abb040da9f876497:.github/workflows/ci.yml:generic-api-key:89
