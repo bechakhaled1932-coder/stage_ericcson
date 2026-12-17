@@ -58,7 +58,6 @@ jobs:
       - run: npm ci
       - name: Lint
         run: npm run lint
-        continue-on-error: true   # à retirer une fois les erreurs de lint corrigées
       - run: npm run build
 
   mobile:

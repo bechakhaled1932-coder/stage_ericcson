@@ -16,15 +16,15 @@ function Dashboard() {
   const [carteInstances, setCarteInstances] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     const data = await getCarteInstancesForStats();
     setCarteInstances(data);
     setLoading(false);
   };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   if (loading) return <p style={{ color: 'var(--text-muted)' }}>Chargement...</p>;
 

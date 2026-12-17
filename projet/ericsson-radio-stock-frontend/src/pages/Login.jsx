@@ -17,7 +17,7 @@ function Login() {
       const data = await login(loginValue, motDePasse);
       loginUser(data.token, data.role);
       navigate('/dashboard');
-    } catch (err) {
+    } catch {
       setError('Login ou mot de passe incorrect');
     }
   };
