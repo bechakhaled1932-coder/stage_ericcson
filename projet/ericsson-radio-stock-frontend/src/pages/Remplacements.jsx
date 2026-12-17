@@ -20,10 +20,6 @@ function Remplacements() {
   const [siteInput, setSiteInput] = useState('');
   const [commentaire, setCommentaire] = useState('');
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       const [remplacementsData, pannesData, instancesData, sitesData, userData] = await Promise.all([
@@ -34,12 +30,16 @@ function Remplacements() {
       setCarteInstances(instancesData);
       setSites(sitesData);
       setCurrentUser(userData);
-    } catch (err) {
+    } catch {
       setError('Erreur lors du chargement des données');
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const pannesDisponibles = pannes.filter((p) => p.statut !== 'RESOLUE');
   const cartesDisponibles = carteInstances.filter((ci) => ci.statut === 'EN_STOCK');
@@ -73,7 +73,7 @@ function Remplacements() {
       });
       setPanneInput(''); setNouvelleCarteId(''); setSiteInput(''); setCommentaire('');
       await fetchData();
-    } catch (err) {
+    } catch {
       setError('Erreur lors de la création du remplacement');
     } finally {
       setSubmitting(false);

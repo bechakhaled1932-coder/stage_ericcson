@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { getUtilisateurs, createUtilisateur, deleteUtilisateur, createDepot } from '../services/adminService';
 import { getRegions } from '../services/regionService';
 import { getDepots } from '../services/depotService';
-import { importExcel, importStockTemplate, importRetourManuel, importStockManuel } from '../services/importService';
+import { importExcel, importRetourManuel, importStockManuel } from '../services/importService';
 import { getCurrentUser } from '../services/authService';
 
 const ROLES = ['ADMIN', 'RESPONSABLE_STOCK', 'SUPPORT_TECHNIQUE', 'TECHNICIEN_TERRAIN', 'RESPONSABLE_REGIONAL'];
@@ -34,11 +34,6 @@ function Admin() {
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState(null);
 
-  const [templateFile, setTemplateFile] = useState(null);
-  const [templateDepotId, setTemplateDepotId] = useState('');
-  const [importingTemplate, setImportingTemplate] = useState(false);
-  const [templateResult, setTemplateResult] = useState(null);
-
   const [currentUser, setCurrentUser] = useState(null);
 
   // Formulaire retour manuel
@@ -59,10 +54,6 @@ function Admin() {
   const [submittingStock, setSubmittingStock] = useState(false);
   const [stockResult, setStockResult] = useState(null);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       const [usersData, depotsData, regionsData, userData] = await Promise.all([
@@ -72,12 +63,16 @@ function Admin() {
       setDepots(depotsData);
       setRegions(regionsData);
       setCurrentUser(userData);
-    } catch (err) {
+    } catch {
       setError('Erreur lors du chargement des données');
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleCreateUser = async (e) => {
     e.preventDefault();
@@ -86,7 +81,7 @@ function Admin() {
       await createUtilisateur({ nom, prenom, email, login, motDePasse, role });
       setNom(''); setPrenom(''); setEmail(''); setLogin(''); setMotDePasse(''); setRole('');
       await fetchData();
-    } catch (err) {
+    } catch {
       setError("Erreur lors de la création de l'utilisateur");
     } finally {
       setSubmittingUser(false);
@@ -98,7 +93,7 @@ function Admin() {
     try {
       await deleteUtilisateur(id);
       await fetchData();
-    } catch (err) {
+    } catch {
       setError('Erreur lors de la suppression');
     }
   };
@@ -114,7 +109,7 @@ function Admin() {
       });
       setDepotNom(''); setDepotAdresse(''); setDepotLat(''); setDepotLng(''); setDepotRegionId('');
       await fetchData();
-    } catch (err) {
+    } catch {
       setError('Erreur lors de la création du dépôt');
     } finally {
       setSubmittingDepot(false);
@@ -130,7 +125,7 @@ function Admin() {
       const result = await importExcel(excelFile, excelDepotId);
       setImportResult(result);
       await fetchData();
-    } catch (err) {
+    } catch {
       setError("Erreur lors de l'import du fichier Excel");
     } finally {
       setImporting(false);
@@ -154,7 +149,7 @@ function Admin() {
       setRetourResult(result);
       setRetourPn(''); setRetourSn(''); setRetourSite(''); setRetourFaulty(false); setRetourDate('');
       await fetchData();
-    } catch (err) {
+    } catch {
       setError("Erreur lors de l'enregistrement du retour");
     } finally {
       setSubmittingRetour(false);
@@ -175,7 +170,7 @@ function Admin() {
       setStockResult(result);
       setStockPn(''); setStockSn(''); setStockQuantite(1);
       await fetchData();
-    } catch (err) {
+    } catch {
       setError("Erreur lors de l'ajout au stock");
     } finally {
       setSubmittingStock(false);

@@ -22,10 +22,6 @@ function Stock() {
 
   const NOUVEAU_TYPE = 'NOUVEAU';
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       const [instancesData, cartesData, depotsData] = await Promise.all([
@@ -36,12 +32,16 @@ function Stock() {
       setCarteInstances(instancesData);
       setCartes(cartesData);
       setDepots(depotsData);
-    } catch (err) {
+    } catch {
       setError('Erreur lors du chargement du stock');
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -76,7 +76,7 @@ function Stock() {
       setNouveauPn('');
       setNouvelleDesignation('');
       await fetchData();
-    } catch (err) {
+    } catch {
       setError('Erreur lors de la réception (SN peut-être déjà existant)');
     } finally {
       setSubmitting(false);

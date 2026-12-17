@@ -16,16 +16,16 @@ function CarteInteractive() {
   const [carteInstances, setCarteInstances] = useState([]);
   const [depotSelectionne, setDepotSelectionne] = useState(null);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     const depotsData = await getDepots();
     const instancesData = await getCarteInstances();
     setDepots(depotsData);
     setCarteInstances(instancesData);
   };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const inventaireDuDepot = (depotId) => {
     return carteInstances.filter((ci) => ci.depotActuel?.id === depotId);

@@ -14,10 +14,6 @@ function Pannes() {
   const [cause, setCause] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       const [pannesData, instancesData, userData] = await Promise.all([
@@ -26,12 +22,16 @@ function Pannes() {
       setPannes(pannesData);
       setCarteInstances(instancesData);
       setCurrentUser(userData);
-    } catch (err) {
+    } catch {
       setError('Erreur lors du chargement des données');
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -45,7 +45,7 @@ function Pannes() {
       });
       setCarteInstanceId(''); setCause('');
       await fetchData();
-    } catch (err) {
+    } catch {
       setError('Erreur lors de la déclaration de la panne');
     } finally {
       setSubmitting(false);
