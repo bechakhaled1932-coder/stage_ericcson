@@ -138,3 +138,24 @@ jobs:
           fetch-depth: 0       # tout l'historique, pas seulement le dernier commit
       - name: Recherche de secrets (Gitleaks)
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest detect --source=/repo --redact -v
+
+  trivy:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: backend
+            context: projet/ericsson-radio-stock
+          - name: frontend
+            context: projet/ericsson-radio-stock-frontend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build de l'image ${{ matrix.name }}
+        run: docker build -t scan/${{ matrix.name }} ${{ matrix.context }}
+      - name: Scan Trivy (rapport seul pour l'instant)
+        run: >
+          docker run --rm
+          -v /var/run/docker.sock:/var/run/docker.sock
+          ghcr.io/aquasecurity/trivy:latest image
+          --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0
+          scan/${{ matrix.name }}
