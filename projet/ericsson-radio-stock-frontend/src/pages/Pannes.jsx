@@ -35,6 +35,7 @@ function Pannes() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
     setSubmitting(true);
     try {
       await createPanne({
