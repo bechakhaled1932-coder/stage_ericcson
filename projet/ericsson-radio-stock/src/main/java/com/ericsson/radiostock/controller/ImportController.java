@@ -145,7 +145,7 @@ public class ImportController {
 
             if (!instanceArgs.isEmpty()) {
                 jdbcTemplate.batchUpdate(
-                        "INSERT INTO carte_instance (sn, carte_id, depot_actuel_id, statut) VALUES (?, ?, ?, ?::statut_carte)",
+                        "INSERT INTO carte_instance (sn, carte_id, depot_actuel_id, statut) VALUES (?, ?, ?, ?::statutcarte)",
                         instanceArgs);
             }
 
@@ -167,7 +167,7 @@ public class ImportController {
                 }
                 jdbcTemplate.batchUpdate(
                         "INSERT INTO mouvement (carte_instance_id, type_mouvement, site_id, depot_destination_id, utilisateur_id) " +
-                                "VALUES (?, ?::type_mouvement, ?, ?, ?)",
+                                "VALUES (?, ?::typemouvement, ?, ?, ?)",
                         mouvementArgs);
                 mouvementsCrees = mouvementArgs.size();
             }
@@ -220,12 +220,12 @@ public class ImportController {
             if (!existing.isEmpty()) {
                 instanceId = existing.get(0);
                 jdbcTemplate.update(
-                        "UPDATE carte_instance SET depot_actuel_id = ?, site_actuel_id = NULL, statut = ?::statut_carte, version = version + 1, date_derniere_maj = now() WHERE id = ?",
+                        "UPDATE carte_instance SET depot_actuel_id = ?, site_actuel_id = NULL, statut = ?::statutcarte, version = version + 1, date_derniere_maj = now() WHERE id = ?",
                         req.getDepotId(), statut, instanceId);
                 instanceCreee = false;
             } else {
                 jdbcTemplate.update(
-                        "INSERT INTO carte_instance (sn, carte_id, depot_actuel_id, statut) VALUES (?, ?, ?, ?::statut_carte)",
+                        "INSERT INTO carte_instance (sn, carte_id, depot_actuel_id, statut) VALUES (?, ?, ?, ?::statutcarte)",
                         req.getSn(), carteId, req.getDepotId(), statut);
                 instanceId = jdbcTemplate.queryForObject("SELECT id FROM carte_instance WHERE sn = ?", Integer.class, req.getSn());
                 instanceCreee = true;
@@ -237,7 +237,7 @@ public class ImportController {
 
             jdbcTemplate.update(
                     "INSERT INTO mouvement (carte_instance_id, type_mouvement, site_id, depot_destination_id, utilisateur_id, date_mouvement) " +
-                            "VALUES (?, 'RETOUR_REPARATION'::type_mouvement, ?, ?, ?, ?)",
+                            "VALUES (?, 'RETOUR_REPARATION'::typemouvement, ?, ?, ?, ?)",
                     instanceId, siteId, req.getDepotId(), req.getUtilisateurId(), dateMouvement);
 
             Map<String, Object> result = new LinkedHashMap<>();
@@ -271,7 +271,7 @@ public class ImportController {
             int nbCreees;
             if (req.getSn() != null && !req.getSn().isBlank()) {
                 jdbcTemplate.update(
-                        "INSERT INTO carte_instance (sn, carte_id, depot_actuel_id, statut) VALUES (?, ?, ?, 'EN_STOCK'::statut_carte)",
+                        "INSERT INTO carte_instance (sn, carte_id, depot_actuel_id, statut) VALUES (?, ?, ?, 'EN_STOCK'::statutcarte)",
                         req.getSn(), carteId, req.getDepotId());
                 nbCreees = 1;
             } else {
@@ -279,7 +279,7 @@ public class ImportController {
                 for (int i = 1; i <= n; i++) {
                     String sn = "AUTO-" + req.getPn() + "-" + System.currentTimeMillis() + "-" + i;
                     jdbcTemplate.update(
-                            "INSERT INTO carte_instance (sn, carte_id, depot_actuel_id, statut) VALUES (?, ?, ?, 'EN_STOCK'::statut_carte)",
+                            "INSERT INTO carte_instance (sn, carte_id, depot_actuel_id, statut) VALUES (?, ?, ?, 'EN_STOCK'::statutcarte)",
                             sn, carteId, req.getDepotId());
                 }
                 nbCreees = n;
@@ -482,7 +482,7 @@ public class ImportController {
             pnToId.put(rs.getString("pn"), rs.getInt("id"));
         });
 
-        String sql = "INSERT INTO carte_instance (sn, carte_id, depot_actuel_id, statut) VALUES (?, ?, ?, ?::statut_carte)";
+        String sql = "INSERT INTO carte_instance (sn, carte_id, depot_actuel_id, statut) VALUES (?, ?, ?, ?::statutcarte)";
         List<Object[]> batchArgs = new ArrayList<>();
         Map<String, Integer> snCounters = new HashMap<>();
 
