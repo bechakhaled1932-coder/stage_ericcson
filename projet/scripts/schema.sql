@@ -164,7 +164,7 @@ CREATE TABLE public.carte_instance (
     date_derniere_maj timestamp(6) without time zone,
     sn character varying(100) NOT NULL,
     statut public.statutcarte NOT NULL,
-    version integer,
+    version integer DEFAULT 0 NOT NULL,
     carte_id integer NOT NULL,
     depot_actuel_id integer,
     site_actuel_id integer
