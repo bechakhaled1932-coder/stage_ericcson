@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Pipeline CI/CD : Pull Request, 7 contrôles, merge, publication sur GHCR, déploiement Render et Vercel">
+  <style>
+    .f { font-family: 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .name { font-size: 19px; font-weight: 700; fill: #0b1e3a; }
+    .sub { font-size: 14px; fill: #4a5b70; }
+    .box { fill: #ffffff; stroke: #9db4cc; stroke-width: 1.5; }
+    .hot { fill: #e8f5e9; stroke: #2e7d32; stroke-width: 2.5; }
+    .line { stroke: #9db4cc; stroke-width: 2; fill: none; }
+    .ck { fill: #cfd8e3; animation: ok 6s linear infinite; }
+    .ck text { fill: #0b1e3a; }
+    .k1 { animation-delay: 0.3s; } .k2 { animation-delay: 0.5s; } .k3 { animation-delay: 0.7s; } .k4 { animation-delay: 0.9s; }
+    .k5 { animation-delay: 1.1s; } .k6 { animation-delay: 1.3s; } .k7 { animation-delay: 1.5s; }
+    @keyframes ok { 0%, 8% { fill: #cfd8e3; } 12%, 85% { fill: #66bb6a; } 100% { fill: #cfd8e3; } }
+    .lab { font-size: 12.5px; font-weight: 600; fill: #0b1e3a; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9db4cc"/></marker>
+  </defs>
+  <rect width="1200" height="360" rx="18" fill="#f6f9fc" stroke="#dde6ef"/>
+  <text class="f" x="40" y="46" font-size="22" font-weight="700" fill="#0b1e3a">Seul un code dont les 7 contrôles sont verts arrive en production</text>
+  <text class="f" x="40" y="72" font-size="15" fill="#4a5b70">Chaque Pull Request est vérifiée ; la fusion dans master publie les images et déploie, sans action manuelle.</text>
+
+  <!-- Étapes -->
+  <rect class="box" x="40" y="130" width="170" height="80" rx="12"/>
+  <text class="f name" x="125" y="164" text-anchor="middle">Pull Request</text>
+  <text class="f sub" x="125" y="188" text-anchor="middle">vers master</text>
+
+  <rect class="box" x="260" y="104" width="300" height="132" rx="12"/>
+  <text class="f name" x="410" y="134" text-anchor="middle">7 contrôles en parallèle</text>
+  <g class="f">
+    <rect class="ck k1" x="278" y="150" width="84" height="28" rx="14"/><text class="lab" x="320" y="169" text-anchor="middle">backend</text>
+    <rect class="ck k2" x="368" y="150" width="84" height="28" rx="14"/><text class="lab" x="410" y="169" text-anchor="middle">frontend</text>
+    <rect class="ck k3" x="458" y="150" width="84" height="28" rx="14"/><text class="lab" x="500" y="169" text-anchor="middle">mobile</text>
+    <rect class="ck k4" x="278" y="190" width="62" height="28" rx="14"/><text class="lab" x="309" y="209" text-anchor="middle">docker</text>
+    <rect class="ck k5" x="346" y="190" width="66" height="28" rx="14"/><text class="lab" x="379" y="209" text-anchor="middle">gitleaks</text>
+    <rect class="ck k6" x="418" y="190" width="58" height="28" rx="14"/><text class="lab" x="447" y="209" text-anchor="middle">trivy B</text>
+    <rect class="ck k7" x="482" y="190" width="60" height="28" rx="14"/><text class="lab" x="512" y="209" text-anchor="middle">trivy F</text>
+  </g>
+
+  <rect class="hot" x="610" y="130" width="160" height="80" rx="12"/>
+  <text class="f name" x="690" y="164" text-anchor="middle">Merge</text>
+  <text class="f sub" x="690" y="188" text-anchor="middle">dans master</text>
+
+  <rect class="box" x="820" y="130" width="160" height="80" rx="12"/>
+  <text class="f name" x="900" y="164" text-anchor="middle">publish</text>
+  <text class="f sub" x="900" y="188" text-anchor="middle">GHCR : latest + SHA</text>
+
+  <rect class="box" x="1020" y="130" width="140" height="80" rx="12"/>
+  <text class="f name" x="1090" y="164" text-anchor="middle">deploy</text>
+  <text class="f sub" x="1090" y="188" text-anchor="middle">Render</text>
+
+  <rect class="box" x="820" y="258" width="340" height="64" rx="12"/>
+  <text class="f name" x="990" y="287" text-anchor="middle">Vercel</text>
+  <text class="f sub" x="990" y="309" text-anchor="middle">reconstruit le frontend à chaque push sur master</text>
+
+  <!-- Liens -->
+  <path class="line" d="M210 170 H260" marker-end="url(#a)"/>
+  <path class="line" d="M560 170 H610" marker-end="url(#a)"/>
+  <path class="line" d="M770 170 H820" marker-end="url(#a)"/>
+  <path class="line" d="M980 170 H1020" marker-end="url(#a)"/>
+  <path class="line" d="M690 210 V290 H820" marker-end="url(#a)"/>
+  <path id="flow" d="M125 170 H1090" fill="none"/>
+  <path id="flow2" d="M690 210 V290 H990" fill="none"/>
+
+  <!-- Commit qui traverse le pipeline -->
+  <g>
+    <circle r="9" fill="#1976d2">
+      <animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;0.14;0.14;1;1" keyTimes="0;0.05;0.12;0.42;0.75;1" calcMode="linear"><mpath href="#flow"/></animateMotion>
+    </circle>
+    <circle r="7" fill="#1976d2" opacity="0">
+      <animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.556;0.75;1" calcMode="linear"><mpath href="#flow2"/></animateMotion>
+      <animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;0;0.85;0.85;0" keyTimes="0;0.55;0.56;0.97;1"/>
+    </circle>
+  </g>
+  <text class="f" x="40" y="300" font-size="14" fill="#4a5b70">Un contrôle rouge bloque la fusion</text>
+  <text class="f" x="40" y="320" font-size="14" fill="#4a5b70">(règle de protection de master).</text>
+</svg>

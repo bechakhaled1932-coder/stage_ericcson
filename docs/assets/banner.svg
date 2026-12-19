@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-label="Radio Stock — gestion et traçabilité des cartes RADIO">
+  <style>
+    .f { font-family: 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .wave { fill: none; stroke: #4fc3f7; stroke-width: 3; transform-origin: 170px 120px; animation: pulse 3s ease-out infinite; opacity: 0; }
+    .w2 { animation-delay: 1s; } .w3 { animation-delay: 2s; }
+    @keyframes pulse { 0% { transform: scale(0.4); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
+    .chip { animation: rise 0.8s ease-out both; }
+    .c2 { animation-delay: 0.15s; } .c3 { animation-delay: 0.3s; } .c4 { animation-delay: 0.45s; } .c5 { animation-delay: 0.6s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .scan { animation: scan 4s linear infinite; }
+    @keyframes scan { from { transform: translateX(-260px); } to { transform: translateX(1200px); } }
+    .blink { animation: blink 1.6s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: 0.25; } }
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1e3a"/><stop offset="1" stop-color="#123a63"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" x2="1">
+      <stop offset="0" stop-color="#4fc3f7" stop-opacity="0"/><stop offset="0.5" stop-color="#4fc3f7" stop-opacity="0.35"/><stop offset="1" stop-color="#4fc3f7" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="card"><rect width="1200" height="260" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1200" height="260" fill="url(#bg)"/>
+    <rect class="scan" x="0" y="252" width="260" height="4" fill="url(#beam)"/>
+    <!-- Antenne -->
+    <circle class="wave" cx="170" cy="120" r="40"/>
+    <circle class="wave w2" cx="170" cy="120" r="40"/>
+    <circle class="wave w3" cx="170" cy="120" r="40"/>
+    <path d="M170 120 L140 210 M170 120 L200 210 M152 175 H188 M146 195 H194" stroke="#e3f2fd" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <circle class="blink" cx="170" cy="118" r="9" fill="#4fc3f7"/>
+    <!-- Titre -->
+    <text class="f" x="300" y="112" font-size="58" font-weight="700" fill="#ffffff">Radio Stock</text>
+    <text class="f" x="302" y="152" font-size="21" fill="#b3d4f2">Gestion et traçabilité des cartes RADIO, de la réception au remplacement sur site</text>
+    <!-- Puces -->
+    <g class="f" font-size="16" font-weight="600">
+      <g class="chip"><rect x="302" y="180" width="140" height="34" rx="17" fill="#1e4f80"/><text x="372" y="202" text-anchor="middle" fill="#e3f2fd">Spring Boot 3.5</text></g>
+      <g class="chip c2"><rect x="454" y="180" width="102" height="34" rx="17" fill="#1e4f80"/><text x="505" y="202" text-anchor="middle" fill="#e3f2fd">React 19</text></g>
+      <g class="chip c3"><rect x="568" y="180" width="160" height="34" rx="17" fill="#1e4f80"/><text x="648" y="202" text-anchor="middle" fill="#e3f2fd">Expo (mobile)</text></g>
+      <g class="chip c4"><rect x="740" y="180" width="150" height="34" rx="17" fill="#1e4f80"/><text x="815" y="202" text-anchor="middle" fill="#e3f2fd">PostgreSQL 16</text></g>
+      <g class="chip c5"><rect x="902" y="180" width="200" height="34" rx="17" fill="#1e4f80"/><text x="1002" y="202" text-anchor="middle" fill="#e3f2fd">Docker · CI/CD</text></g>
+    </g>
+  </g>
+</svg>

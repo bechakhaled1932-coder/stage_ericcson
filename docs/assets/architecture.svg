@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" width="1200" height="330" role="img" aria-label="Architecture : clients web et mobile, Nginx, API Spring Boot, PostgreSQL">
+  <style>
+    .f { font-family: 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .name { font-size: 20px; font-weight: 700; fill: #0b1e3a; }
+    .sub { font-size: 14.5px; fill: #4a5b70; }
+    .box { fill: #ffffff; stroke: #9db4cc; stroke-width: 1.5; }
+    .hot { fill: #e8f4fd; stroke: #1976d2; stroke-width: 2.5; }
+    .line { stroke: #9db4cc; stroke-width: 2; fill: none; }
+    .lbl { font-size: 13px; fill: #4a5b70; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9db4cc"/></marker>
+  </defs>
+  <rect width="1200" height="330" rx="18" fill="#f6f9fc" stroke="#dde6ef"/>
+  <text class="f" x="40" y="46" font-size="22" font-weight="700" fill="#0b1e3a">Deux clients, une seule API, une seule base</text>
+  <text class="f" x="40" y="72" font-size="15" fill="#4a5b70">Les règles métier et les droits sont appliqués côté serveur ; les clients ne touchent jamais la base.</text>
+
+  <!-- Clients -->
+  <rect class="box" x="40" y="104" width="220" height="80" rx="12"/>
+  <text class="f name" x="150" y="138" text-anchor="middle">Application web</text>
+  <text class="f sub" x="150" y="162" text-anchor="middle">React + Vite</text>
+  <rect class="box" x="40" y="214" width="220" height="80" rx="12"/>
+  <text class="f name" x="150" y="248" text-anchor="middle">Application mobile</text>
+  <text class="f sub" x="150" y="272" text-anchor="middle">Expo / React Native</text>
+
+  <!-- Proxy -->
+  <rect class="box" x="340" y="154" width="220" height="90" rx="12"/>
+  <text class="f name" x="450" y="190" text-anchor="middle">Nginx</text>
+  <text class="f sub" x="450" y="214" text-anchor="middle">site statique + proxy /api</text>
+
+  <!-- API -->
+  <rect class="hot" x="640" y="144" width="240" height="110" rx="12"/>
+  <text class="f name" x="760" y="180" text-anchor="middle">API Spring Boot</text>
+  <text class="f sub" x="760" y="204" text-anchor="middle">JWT · rôles · règles métier</text>
+  <text class="f sub" x="760" y="226" text-anchor="middle">import Excel (Apache POI)</text>
+
+  <!-- DB -->
+  <path d="M960 170 a80 18 0 0 0 200 0 a80 18 0 0 0 -200 0 v80 a80 18 0 0 0 200 0 v-80" fill="#ffffff" stroke="#9db4cc" stroke-width="1.5"/>
+  <text class="f name" x="1060" y="222" text-anchor="middle">PostgreSQL</text>
+  <text class="f sub" x="1060" y="246" text-anchor="middle">9 tables + historique</text>
+
+  <!-- Liens -->
+  <path id="p1" class="line" d="M260 144 H300 V184 H340" marker-end="url(#a)"/>
+  <path id="p2" class="line" d="M260 254 H300 V214 H340" marker-end="url(#a)"/>
+  <path id="p3" class="line" d="M560 199 H640" marker-end="url(#a)"/>
+  <path id="p4" class="line" d="M880 199 H960" marker-end="url(#a)"/>
+  <text class="f lbl" x="600" y="190" text-anchor="middle">HTTP</text>
+  <text class="f lbl" x="920" y="190" text-anchor="middle">JPA</text>
+
+  <!-- Requêtes animées -->
+  <g fill="#1976d2">
+    <circle r="6"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle>
+    <circle r="6"><animateMotion dur="1.4s" begin="-0.7s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle>
+    <circle r="6"><animateMotion dur="1s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle>
+    <circle r="6"><animateMotion dur="1s" begin="-0.5s" repeatCount="indefinite"><mpath href="#p4"/></animateMotion></circle>
+  </g>
+</svg>
