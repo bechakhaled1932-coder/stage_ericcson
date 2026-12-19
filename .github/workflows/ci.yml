@@ -170,3 +170,17 @@ jobs:
           --severity CRITICAL --ignore-unfixed --exit-code 1
           --ignorefile /.trivyignore --skip-db-update --skip-java-db-update
           scan/${{ matrix.name }}
+
+  deploy:
+    # Déploiement continu : uniquement après publication réussie sur master
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: [publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Déployer le backend sur Render (image exacte de ce commit)
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: >
+          curl -fsS -G "$RENDER_DEPLOY_HOOK"
+          --data-urlencode "imgURL=ghcr.io/bechakhaled1932-coder/ericsson-radio-stock-backend:${{ github.sha }}"
