@@ -96,7 +96,7 @@ jobs:
   publish:
     # Publie uniquement après fusion sur master (jamais depuis une PR)
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: [docker, gitleaks]
+    needs: [docker, gitleaks, trivy]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -138,3 +138,35 @@ jobs:
           fetch-depth: 0       # tout l'historique, pas seulement le dernier commit
       - name: Recherche de secrets (Gitleaks)
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest detect --source=/repo --redact -v
+
+  trivy:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: backend
+            context: projet/ericsson-radio-stock
+          - name: frontend
+            context: projet/ericsson-radio-stock-frontend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build de l'image ${{ matrix.name }}
+        run: docker build -t scan/${{ matrix.name }} ${{ matrix.context }}
+      - name: Rapport Trivy (HIGH et CRITICAL, informatif)
+        run: >
+          docker run --rm
+          -v /var/run/docker.sock:/var/run/docker.sock
+          -v trivy-cache:/root/.cache/
+          ghcr.io/aquasecurity/trivy:latest image
+          --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0
+          scan/${{ matrix.name }}
+      - name: Barrière Trivy (CRITICAL non justifiée = échec)
+        run: >
+          docker run --rm
+          -v /var/run/docker.sock:/var/run/docker.sock
+          -v trivy-cache:/root/.cache/
+          -v "$PWD/.trivyignore:/.trivyignore:ro"
+          ghcr.io/aquasecurity/trivy:latest image
+          --severity CRITICAL --ignore-unfixed --exit-code 1
+          --ignorefile /.trivyignore --skip-db-update --skip-java-db-update
+          scan/${{ matrix.name }}

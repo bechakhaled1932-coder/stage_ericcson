@@ -1,0 +1,12 @@
+# Exceptions de sécurité acceptées après analyse. Chaque entrée est justifiée et expire.
+#
+# CVE-2026-47884 (spring-webmvc 6.2.19) : faille liée à l'utilisation de XsltView.
+# Non exploitable ici : l'application n'utilise ni XsltView ni le rendu de vues
+# (11 @RestController renvoyant du JSON). Correctif gratuit uniquement en Spring Framework 7
+# (Spring Boot 4) : migration prévue. Exception à réévaluer avant la date d'expiration.
+CVE-2026-47884 exp:2027-06-30
+#
+# CVE-2026-47890 (spring-webmvc 6.2.19) : corruption de flux Server-Sent Events lors du rendu
+# de fragments. Non exploitable ici : aucune utilisation de SSE (SseEmitter, ServerSentEvent)
+# ni de rendu de fragments. Même correctif que ci-dessus (Spring Framework 7 / Spring Boot 4).
+CVE-2026-47890 exp:2027-06-30
