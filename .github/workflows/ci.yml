@@ -96,7 +96,7 @@ jobs:
   publish:
     # Publie uniquement après fusion sur master (jamais depuis une PR)
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: [docker, gitleaks]
+    needs: [docker, gitleaks, trivy]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -152,10 +152,21 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build de l'image ${{ matrix.name }}
         run: docker build -t scan/${{ matrix.name }} ${{ matrix.context }}
-      - name: Scan Trivy (rapport seul pour l'instant)
+      - name: Rapport Trivy (HIGH et CRITICAL, informatif)
         run: >
           docker run --rm
           -v /var/run/docker.sock:/var/run/docker.sock
+          -v trivy-cache:/root/.cache/
           ghcr.io/aquasecurity/trivy:latest image
           --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0
+          scan/${{ matrix.name }}
+      - name: Barrière Trivy (CRITICAL non justifiée = échec)
+        run: >
+          docker run --rm
+          -v /var/run/docker.sock:/var/run/docker.sock
+          -v trivy-cache:/root/.cache/
+          -v "$PWD/.trivyignore:/.trivyignore:ro"
+          ghcr.io/aquasecurity/trivy:latest image
+          --severity CRITICAL --ignore-unfixed --exit-code 1
+          --ignorefile /.trivyignore --skip-db-update --skip-java-db-update
           scan/${{ matrix.name }}
