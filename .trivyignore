@@ -10,3 +10,7 @@ CVE-2026-47884 exp:2027-06-30
 # de fragments. Non exploitable ici : aucune utilisation de SSE (SseEmitter, ServerSentEvent)
 # ni de rendu de fragments. Même correctif que ci-dessus (Spring Framework 7 / Spring Boot 4).
 CVE-2026-47890 exp:2027-06-30
+
+# CVE-2026-59313 (spring-webmvc 6.2.19) : corruption de flux SSE (framework web fonctionnel).
+# Non exploitable ici : aucune utilisation de SSE. Correctif : Spring Framework 7.
+CVE-2026-59313 exp:2027-06-30
