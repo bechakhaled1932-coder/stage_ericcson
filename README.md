@@ -258,8 +258,8 @@ Images publiées :
 
 - Mots de passe stockés avec BCrypt ; authentification sans état par JWT ; contrôle des rôles côté serveur (`@PreAuthorize`).
 - Aucun secret dans le code : `.env` en local, Secrets GitHub dans la CI, variables d'environnement sur Render. Gitleaks bloque toute fuite dans l'historique.
-- Trivy scanne les images à chaque PR. Les failles corrigeables le sont par mise à jour des dépendances (Spring Boot 3.5.16, Tomcat 10.1.59).
-- Deux failles de `spring-webmvc` 6.2.19, corrigées uniquement dans Spring Framework 7, sont acceptées dans [`.trivyignore`](.trivyignore). Elles concernent `XsltView` et le rendu SSE, que l'application n'utilise pas. Chaque exception est justifiée et expire le 30 juin 2027, date à laquelle la barrière se remet à bloquer.
+- Trivy scanne les images à chaque PR. Les failles corrigeables le sont par mise à jour des dépendances (Spring Boot 3.5.16, Tomcat 10.1.62).
+- Trois failles de `spring-webmvc` 6.2.19, corrigées uniquement dans Spring Framework 7, sont acceptées dans [`.trivyignore`](.trivyignore). Elles concernent `XsltView` et le rendu SSE, que l'application n'utilise pas. Chaque exception est justifiée et expire le 30 juin 2027, date à laquelle la barrière se remet à bloquer.
 - Le conteneur du backend tourne avec un utilisateur non administrateur.
 
 ## Déploiement en ligne
