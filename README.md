@@ -337,5 +337,5 @@ La Pull Request ne peut être fusionnée que lorsque les 7 contrôles sont verts
 
 ## Auteur
 
-**Khaled BECHA** — élève ingénieur, École Nationale d'Ingénieurs de Sousse (ENISo), filière Génie Télécommunications Embarquées.
+**Khaled BECHA** — élève ingénieur, École Nationale d'Ingénieurs de Sousse (ENISo), filière ICT.
 Stage d'été chez Ericsson Tunisie, 2026, encadré par M. Soufien Attia.
